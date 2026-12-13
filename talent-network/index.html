@@ -1,0 +1,380 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1"><title>Talent Network</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+a{color:#0F5C5F}a:hover{color:#0A4144}
+button:focus-visible{outline:2px solid #0F5C5F;outline-offset:2px}
+</style>
+
+</head><body>
+<div id="root"></div>
+<template id="tpl">
+
+<div style="font-family: Inter, system-ui, sans-serif; color: #12202F; background: #F4F5F7; min-height: 100vh; box-sizing: border-box">
+
+  <header style="background: #12202F; color: #FFFFFF; padding: 16px 16px">
+    <div style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9C3CF">Linden · Talent Network</div>
+        <div style="font-family: 'Source Serif 4', Georgia, serif; font-size: 24px; font-weight: 600">Exec &amp; Operating Partner Finder</div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <span style="font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #233447; color: #DCE3EA">Sources: Outlook · Teams · Salesforce · Enrichment</span>
+        <span style="font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #F3D9B1; color: #4A2E00; font-weight: 600">Mockup — all people and figures are synthetic</span>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 24px">
+
+    <section aria-label="Network summary" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+      <div style="background: #FFFFFF; border: 1px solid #E1E5EA; border-radius: 12px; padding: 16px">
+        <div style="font-size: 12px; color: #4E5A68">Contacts mapped (firm-wide)</div>
+        <div style="font-size: 30px; font-weight: 700; margin-top: 4px">4,812</div>
+        <div style="font-size: 12px; color: #4E5A68; margin-top: 2px">from 23 mailboxes, 12 months of metadata</div>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E1E5EA; border-radius: 12px; padding: 16px">
+        <div style="font-size: 12px; color: #4E5A68">Executive-level contacts</div>
+        <div style="font-size: 30px; font-weight: 700; margin-top: 4px">612</div>
+        <div style="font-size: 12px; color: #4E5A68; margin-top: 2px">C-suite, VP+ and board in healthcare</div>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E1E5EA; border-radius: 12px; padding: 16px">
+        <div style="font-size: 12px; color: #4E5A68">Strong ties (score 70+)</div>
+        <div style="font-size: 30px; font-weight: 700; margin-top: 4px; color: #0F5C5F">148</div>
+        <div style="font-size: 12px; color: #4E5A68; margin-top: 2px">31 are former portco executives</div>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E1E5EA; border-radius: 12px; padding: 16px">
+        <div style="font-size: 12px; color: #4E5A68">Going cold</div>
+        <div style="font-size: 30px; font-weight: 700; margin-top: 4px; color: #A14A00">37</div>
+        <div style="font-size: 12px; color: #4E5A68; margin-top: 2px">high-value execs, no reply in 90+ days</div>
+      </div>
+    </section>
+
+    <section aria-label="Filters" style="background: #FFFFFF; border: 1px solid #E1E5EA; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <span style="font-size: 12px; font-weight: 600; color: #4E5A68; width: 72px">Function</span>
+        <sc-for list="{{fnPills}}" as="p" hint-placeholder-count="8">
+          <button type="button" onClick="{{p.pick}}" style="{{p.style}}" aria-pressed="{{p.on}}">{{p.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <span style="font-size: 12px; font-weight: 600; color: #4E5A68; width: 72px">Show</span>
+        <sc-for list="{{viewPills}}" as="p" hint-placeholder-count="4">
+          <button type="button" onClick="{{p.pick}}" style="{{p.style}}" aria-pressed="{{p.on}}">{{p.label}}</button>
+        </sc-for>
+        <span style="font-size: 12px; color: #4E5A68; margin-left: auto">{{countLabel}}</span>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+      <section aria-label="Ranked contacts" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E1E5EA; border-radius: 12px; overflow: hidden">
+        <div style="padding: 14px 16px; border-bottom: 1px solid #E1E5EA; display: flex; justify-content: space-between; gap: 12px; align-items: baseline">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Ranked by relationship strength</h2>
+          <span style="font-size: 12px; color: #4E5A68">Score 0–100 · tap a row for detail</span>
+        </div>
+        <sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 32px 16px; font-size: 14px; color: #4E5A68">No contacts match these filters — that is itself a bench gap worth flagging.</div>
+        </sc-if>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+          <button type="button" onClick="{{r.pick}}" style="{{r.rowStyle}}">
+            <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+                <span style="font-size: 15px; font-weight: 600">{{r.name}}</span>
+                <sc-if value="{{r.alum}}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #E6ECF7; color: #1F3E73">Linden portco alum</span>
+                </sc-if>
+                <sc-if value="{{r.cooling}}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #FBE7D3; color: #7A3600">Going cold</span>
+                </sc-if>
+              </div>
+              <div style="font-size: 13px; color: #2E3B4A">{{r.title}}</div>
+              <div style="font-size: 12px; color: #4E5A68">Closest tie: {{r.tie}} · {{r.ties}} Linden connections · Last touch {{r.last}}</div>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+              <span style="font-size: 22px; font-weight: 700">{{r.score}}</span>
+              <span style="{{r.badgeStyle}}">{{r.tier}}</span>
+            </div>
+          </button>
+        </sc-for>
+      </section>
+
+      <aside aria-label="Contact detail" style="flex: 1 1 360px; min-width: 0; background: #FFFFFF; border: 1px solid #E1E5EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start">
+          <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+            <h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 24px; font-weight: 600">{{d.name}}</h2>
+            <div style="font-size: 14px; color: #2E3B4A">{{d.title}}</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px">
+              <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #EEF0F3; color: #2E3B4A">{{d.fn}}</span>
+              <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #EEF0F3; color: #2E3B4A">{{d.sector}}</span>
+              <sc-if value="{{d.pe}}" hint-placeholder-val="{{ true }}">
+                <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #EEF0F3; color: #2E3B4A">PE-backed experience</span>
+              </sc-if>
+              <sc-if value="{{d.alum}}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #E6ECF7; color: #1F3E73">Linden portco alum</span>
+              </sc-if>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+            <span style="font-size: 40px; font-weight: 700; line-height: 1">{{d.score}}</span>
+            <span style="{{d.badgeStyle}}">{{d.tier}}</span>
+          </div>
+        </div>
+
+        <div style="background: #EEF6F5; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #0F5C5F">Suggested next step</div>
+          <div style="font-size: 14px; color: #12202F">{{d.action}}</div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h3 style="margin: 0; font-size: 13px; font-weight: 600">Why this score</h3>
+          <sc-for list="{{d.parts}}" as="m" hint-placeholder-count="5">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <div style="display: flex; justify-content: space-between; font-size: 12px; color: #2E3B4A">
+                <span>{{m.label}}</span><span style="font-weight: 600">{{m.v}}</span>
+              </div>
+              <div style="height: 8px; border-radius: 4px; background: #E7EAEE">
+                <div style="{{m.barStyle}}"></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-size: 13px; font-weight: 600">Who at Linden knows them</h3>
+          <sc-for list="{{d.tieList}}" as="t" hint-placeholder-count="3">
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) 96px 28px; gap: 10px; align-items: center; font-size: 13px">
+              <span><span style="font-weight: 600">{{t.who}}</span> <span style="color: #4E5A68">· {{t.role}}</span></span>
+              <div style="height: 6px; border-radius: 3px; background: #E7EAEE"><div style="{{t.barStyle}}"></div></div>
+              <span style="text-align: right; font-weight: 600">{{t.s}}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-size: 13px; font-weight: 600">Recent touch points</h3>
+          <sc-for list="{{d.touches}}" as="x" hint-placeholder-count="3">
+            <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; font-size: 13px; padding: 8px 0; border-top: 1px solid #EEF0F3">
+              <span style="color: #4E5A68">{{x.date}}</span>
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <span>{{x.text}}</span>
+                <span style="font-size: 11px; color: #4E5A68">{{x.src}}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #EEF0F3; padding-top: 12px">
+          <h3 style="margin: 0; font-size: 13px; font-weight: 600">CRM context</h3>
+          <div style="font-size: 13px; color: #2E3B4A">{{d.note}}</div>
+        </div>
+      </aside>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section aria-label="Bench coverage" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E1E5EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Bench coverage by function</h2>
+          <div style="display: flex; gap: 14px; font-size: 12px; color: #2E3B4A">
+            <span style="display: flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: #0F5C5F"></span>Strong</span>
+            <span style="display: flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: #9FC9C6"></span>Warm</span>
+          </div>
+        </div>
+        <sc-for list="{{bench}}" as="b" hint-placeholder-count="7">
+          <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr) 92px; gap: 12px; align-items: center; font-size: 13px">
+            <span style="font-weight: 600">{{b.f}}</span>
+            <div style="display: flex; height: 14px; border-radius: 4px; background: #F0F2F5; overflow: hidden">
+              <div style="{{b.strongStyle}}"></div>
+              <div style="{{b.warmStyle}}"></div>
+            </div>
+            <span style="{{b.labelStyle}}">{{b.label}}</span>
+          </div>
+        </sc-for>
+        <div style="font-size: 12px; color: #4E5A68">Gap = fewer than 3 strong ties. CHRO and data/technology leaders are thin — start sourcing before the next platform close needs them.</div>
+      </section>
+
+      <section aria-label="Going cold" style="flex: 1 1 360px; min-width: 0; background: #FFFFFF; border: 1px solid #E1E5EA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Relationships going cold</h2>
+        <div style="font-size: 12px; color: #4E5A68">Weekly digest to each relationship owner</div>
+        <sc-for list="{{cold}}" as="c" hint-placeholder-count="4">
+          <button type="button" onClick="{{c.pick}}" style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; min-height: 44px; text-align: left; padding: 10px 0; border: 0; border-top: 1px solid #EEF0F3; background: #FFFFFF; cursor: pointer; font: inherit; color: #12202F">
+            <span style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 14px; font-weight: 600">{{c.name}}</span>
+              <span style="font-size: 12px; color: #4E5A68">{{c.fn}} · owner {{c.tie}}</span>
+            </span>
+            <span style="font-size: 12px; color: #A14A00; font-weight: 600">Last {{c.last}}</span>
+          </button>
+        </sc-for>
+      </section>
+    </div>
+
+    <footer style="font-size: 12px; color: #4E5A68">Score = recency 30% · frequency 25% · reciprocity 20% · meetings vs. email 15% · tenure 10%. Metadata only (who, when, how often); no message bodies are read. Individuals can exclude contacts. · <a href="../" style="color:inherit">Part of Linden AI &amp; Data Tools</a></footer>
+  </main>
+</div>
+</template>
+<script>
+
+class DCLogic{constructor(p){this.props=p||{};this.state={};}setState(o){Object.assign(this.state,o);__render();}forceUpdate(){__render();}}
+const __lit=p=>{p=p.trim();if(p==="true")return true;if(p==="false")return false;if(p==="null")return null;if(/^-?\d+(\.\d+)?$/.test(p))return +p;return undefined};
+function __get(scope,p){const l=__lit(p);if(l!==undefined||/^(true|false|null)$/.test(p.trim()))return l;let v=scope;for(const k of p.trim().split(".")){if(v==null)return undefined;v=v[k];}return v;}
+const __whole=/^\s*\{\{([^}]+)\}\}\s*$/;
+function __interp(str,scope){return str.replace(/\{\{([^}]+)\}\}/g,(_,p)=>{const v=__get(scope,p);return v==null?"":String(v);});}
+function __build(node,scope,parent){
+  if(node.nodeType===3){parent.appendChild(document.createTextNode(__interp(node.nodeValue,scope)));return;}
+  if(node.nodeType!==1)return;
+  const tag=node.tagName.toLowerCase();
+  if(tag==="sc-for"){const m=node.getAttribute("list").match(__whole);const list=m?__get(scope,m[1])||[]:[];const as=node.getAttribute("as")||"item";
+    list.forEach((it,i)=>{const sc=Object.assign({},scope,{[as]:it,$index:i});node.childNodes.forEach(c=>__build(c,sc,parent));});return;}
+  if(tag==="sc-if"){const m=node.getAttribute("value").match(__whole);if(m&&__get(scope,m[1]))node.childNodes.forEach(c=>__build(c,scope,parent));return;}
+  const el=document.createElementNS(node.namespaceURI,node.localName);
+  for(const a of node.attributes){if(a.name.startsWith("hint-"))continue;
+    const m=a.value.match(__whole);
+    if(/^on[a-z]/i.test(a.name)&&m){const fn=__get(scope,m[1]);if(typeof fn==="function")el.addEventListener(a.name.slice(2).toLowerCase(),fn);continue;}
+    el.setAttribute(a.name,__interp(a.value,scope));}
+  (node.content||node).childNodes.forEach(c=>__build(c,scope,el));
+  parent.appendChild(el);}
+let __comp;
+function __render(){const root=document.getElementById("root");const vals=__comp.renderVals();const frag=document.createDocumentFragment();
+  document.getElementById("tpl").content.childNodes.forEach(c=>__build(c,vals,frag));root.replaceChildren(frag);}
+
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { fn: 'All', view: 'All', sel: 1 };
+  }
+  data() {
+    return [
+      { id: 1, name: 'Dana Whitfield', title: 'Former CFO, multi-site physician practice platform', fn: 'CFO', sector: 'Physician services', pe: true, alum: true, s: 86, tie: 'A. Rivera', ties: 4, last: 'Oct 2', trend: 'warming', c: [92, 84, 88, 80, 82],
+        tp: [['Oct 2', 'Lunch meeting with A. Rivera (60 min)', 'Outlook calendar'], ['Sep 19', 'Replied same day to thread on CFO search for a new platform', 'Outlook email'], ['Aug 27', 'Teams call with A. Rivera and T. Brooks', 'Teams']],
+        note: 'Salesforce (A. Rivera): ran the CFO seat through the 2024 sale; strong on rev-cycle and payer reporting. Would rehire.' },
+      { id: 2, name: 'Grace Holloway', title: 'CEO, dental support organization (PE-backed)', fn: 'CEO', sector: 'Dental', pe: true, alum: false, s: 81, tie: 'A. Rivera', ties: 5, last: 'Oct 11', trend: 'steady', c: [90, 82, 76, 84, 70],
+        tp: [['Oct 11', 'Industry dinner, 6 attendees incl. A. Rivera and K. Chen', 'Outlook calendar'], ['Sep 3', 'Email thread on add-on market (14 messages)', 'Outlook email'], ['Jun 12', 'Met 3x during diligence on a prior process', 'Salesforce activity']],
+        note: 'Salesforce (K. Chen): management presenter in a 2025 process we lost. Open to board or operating partner roles after current hold.' },
+      { id: 3, name: 'Thomas Reyes', title: 'Former CEO, home health platform; operating partner candidate', fn: 'Operating Partner', sector: 'Home & community', pe: true, alum: true, s: 77, tie: 'T. Brooks', ties: 3, last: 'Oct 6', trend: 'steady', c: [86, 74, 80, 72, 78],
+        tp: [['Oct 6', 'Coffee with T. Brooks (45 min)', 'Outlook calendar'], ['Sep 22', 'Shared views on a home health teaser', 'Outlook email'], ['Jul 30', 'Teams call on integration playbook', 'Teams']],
+        note: 'Salesforce (T. Brooks): led two add-on integrations as portco CEO. Exploring operating partner roles in 2027.' },
+      { id: 4, name: 'Marcus Oyelaran', title: 'COO, home and community care provider', fn: 'COO', sector: 'Home & community', pe: true, alum: false, s: 74, tie: 'K. Chen', ties: 3, last: 'Sep 18', trend: 'steady', c: [78, 72, 74, 70, 66],
+        tp: [['Sep 18', 'Site visit hosted for K. Chen', 'Outlook calendar'], ['Aug 21', 'Reply on labor-model benchmarking', 'Outlook email'], ['May 9', 'Conference meeting', 'Salesforce activity']],
+        note: 'Salesforce (K. Chen): strong on scheduling and caregiver retention. Referral from a former portco CFO.' },
+      { id: 5, name: 'Priya Raman', title: 'CEO, specialty pharma services company', fn: 'CEO', sector: 'Pharma services', pe: true, alum: false, s: 68, tie: 'T. Brooks', ties: 2, last: 'Aug 30', trend: 'steady', c: [66, 62, 74, 70, 68],
+        tp: [['Aug 30', 'Teams call with T. Brooks (30 min)', 'Teams'], ['Jul 14', 'Email on pharma services outlook', 'Outlook email'], ['Mar 4', 'Panel at a healthcare investor conference', 'Salesforce activity']],
+        note: 'Salesforce (T. Brooks): two PE exits as CEO. Not looking now; open to advisory board.' },
+      { id: 6, name: 'Aisha Bello', title: 'VP Revenue Cycle, physician group', fn: 'Rev cycle', sector: 'Physician services', pe: true, alum: true, s: 63, tie: 'S. Patel', ties: 2, last: 'Sep 25', trend: 'warming', c: [80, 60, 66, 48, 54],
+        tp: [['Sep 25', 'Reply on denial-rate benchmarks', 'Outlook email'], ['Sep 10', 'Teams call with S. Patel', 'Teams'], ['Apr 2', 'Worked with deal team in portco days', 'Salesforce activity']],
+        note: 'Salesforce (S. Patel): cut days in A/R by 11 at a former portco. Candidate for VP RCM roles.' },
+      { id: 7, name: 'Robert Tan', title: 'Chief Data Officer, health IT company', fn: 'Data/IT', sector: 'Health IT', pe: true, alum: false, s: 58, tie: 'M. Okafor', ties: 2, last: 'Jul 9', trend: 'warming', c: [60, 54, 68, 52, 50],
+        tp: [['Jul 9', 'Intro call with M. Okafor', 'Outlook calendar'], ['Jun 28', 'Email on data platform vendors', 'Outlook email'], ['Jun 2', 'Met at a healthcare data summit', 'Enrichment']],
+        note: 'Salesforce (M. Okafor): built analytics function at a PE-backed company. Fills a known bench gap.' },
+      { id: 8, name: 'Victor Nguyen', title: 'CFO, health IT software company', fn: 'CFO', sector: 'Health IT', pe: true, alum: false, s: 52, tie: 'A. Rivera', ties: 2, last: 'Jun 20', trend: 'steady', c: [50, 48, 60, 52, 56],
+        tp: [['Jun 20', 'Email on SaaS metrics in healthcare', 'Outlook email'], ['Apr 8', 'Meeting with A. Rivera', 'Outlook calendar']],
+        note: 'Salesforce (A. Rivera): sourced through a banker. Strong SaaS finance background.' },
+      { id: 9, name: 'Hannah Strauss', title: 'CEO, ambulatory surgery center platform', fn: 'CEO', sector: 'Physician services', pe: true, alum: false, s: 46, tie: 'K. Chen', ties: 2, last: 'Apr 15', trend: 'cooling', c: [32, 44, 52, 56, 60],
+        tp: [['Apr 15', 'Meeting with K. Chen (60 min)', 'Outlook calendar'], ['Feb 6', 'Email on ASC de novo strategy', 'Outlook email']],
+        note: 'Salesforce (K. Chen): two unanswered follow-ups since spring.' },
+      { id: 10, name: 'Elena Vasquez', title: 'CHRO, behavioral health network', fn: 'CHRO', sector: 'Behavioral', pe: true, alum: false, s: 41, tie: 'S. Patel', ties: 1, last: 'May 12', trend: 'cooling', c: [34, 38, 46, 44, 48],
+        tp: [['May 12', 'Email on clinician recruiting', 'Outlook email'], ['Jan 20', 'Teams call with S. Patel', 'Teams']],
+        note: 'Salesforce (S. Patel): one of only two CHRO contacts with PE experience.' },
+      { id: 11, name: 'James Kowalski', title: 'CFO, clinical lab services company', fn: 'CFO', sector: 'Pharma services', pe: false, alum: false, s: 35, tie: 'K. Chen', ties: 1, last: 'Feb 3', trend: 'cooling', c: [20, 30, 44, 40, 52],
+        tp: [['Feb 3', 'Email on lab reimbursement', 'Outlook email'], ['Oct 2025', 'Conference meeting', 'Salesforce activity']],
+        note: 'Salesforce (K. Chen): no PE experience; corporate background.' },
+      { id: 12, name: 'Lauren Mitchell', title: 'COO, outpatient behavioral health provider', fn: 'COO', sector: 'Behavioral', pe: true, alum: false, s: 29, tie: 'M. Okafor', ties: 1, last: 'Dec 2025', trend: 'cooling', c: [12, 24, 40, 36, 44],
+        tp: [['Dec 2025', 'Email on payer contracting', 'Outlook email']],
+        note: 'Salesforce (M. Okafor): met through a portco CEO referral.' }
+    ];
+  }
+  tier(s) { return s >= 70 ? 'Strong' : (s >= 40 ? 'Warm' : 'Cold'); }
+  badge(t) {
+    var base = 'font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; ';
+    if (t === 'Strong') return base + 'background: #DCEFEE; color: #0A4144';
+    if (t === 'Warm') return base + 'background: #F7EBD3; color: #5E3D00';
+    return base + 'background: #E7EAEE; color: #36414E';
+  }
+  pill(on) {
+    var base = 'min-height: 36px; padding: 0 14px; border-radius: 999px; font: 500 13px Inter, system-ui, sans-serif; cursor: pointer; ';
+    return on ? base + 'border: 1px solid #12202F; background: #12202F; color: #FFFFFF' : base + 'border: 1px solid #C3CAD3; background: #FFFFFF; color: #12202F';
+  }
+  renderVals() {
+    var self = this;
+    var people = this.data();
+    var team = { 'A. Rivera': 'Partner', 'K. Chen': 'Principal', 'S. Patel': 'Vice President', 'T. Brooks': 'Operating Partner', 'M. Okafor': 'Talent & Org' };
+    var names = Object.keys(team);
+    var fn = this.state.fn, view = this.state.view, sel = this.state.sel;
+
+    var fns = ['All', 'CEO', 'CFO', 'COO', 'CHRO', 'Data/IT', 'Rev cycle', 'Operating Partner'];
+    var fnPills = fns.map(function (f) { return { label: f, on: f === fn, style: self.pill(f === fn), pick: function () { self.setState({ fn: f }); } }; });
+    var views = [['All', 'All'], ['Strong', 'Strong ties'], ['Alum', 'Portco alumni'], ['Cold', 'Going cold']];
+    var viewPills = views.map(function (v) { return { label: v[1], on: v[0] === view, style: self.pill(v[0] === view), pick: function () { self.setState({ view: v[0] }); } }; });
+
+    var filtered = people.filter(function (p) {
+      if (fn !== 'All' && p.fn !== fn) return false;
+      if (view === 'Strong' && p.s < 70) return false;
+      if (view === 'Alum' && !p.alum) return false;
+      if (view === 'Cold' && p.trend !== 'cooling') return false;
+      return true;
+    }).sort(function (a, b) { return b.s - a.s; });
+
+    var rows = filtered.map(function (p) {
+      var t = self.tier(p.s);
+      var on = p.id === sel;
+      return {
+        name: p.name, title: p.title, tie: p.tie, ties: p.ties, last: p.last, score: p.s, tier: t,
+        alum: p.alum, cooling: p.trend === 'cooling', badgeStyle: self.badge(t),
+        rowStyle: 'display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 44px; text-align: left; padding: 14px 16px; border: 0; border-bottom: 1px solid #EEF0F3; cursor: pointer; font: inherit; color: #12202F; background: ' + (on ? '#EAF4F3' : '#FFFFFF'),
+        pick: function () { self.setState({ sel: p.id }); }
+      };
+    });
+
+    var p = people.filter(function (x) { return x.id === sel; })[0] || people[0];
+    var t = this.tier(p.s);
+    var labels = ['Recency', 'Frequency', 'Reciprocity (replies)', 'Meetings vs. email', 'Tenure'];
+    var parts = p.c.map(function (v, i) {
+      return { label: labels[i], v: v, barStyle: 'height: 8px; border-radius: 4px; background: #0F5C5F; width: ' + v + '%' };
+    });
+    var others = names.filter(function (n) { return n !== p.tie; });
+    var tieList = [{ who: p.tie, role: team[p.tie], s: p.s }];
+    var decay = [0.62, 0.44, 0.3, 0.2];
+    for (var i = 1; i < p.ties; i++) {
+      tieList.push({ who: others[i - 1], role: team[others[i - 1]], s: Math.round(p.s * decay[i - 1]) });
+    }
+    tieList = tieList.map(function (x) { x.barStyle = 'height: 6px; border-radius: 3px; background: #0F5C5F; width: ' + x.s + '%'; return x; });
+    var action;
+    if (p.trend === 'cooling') action = 'Reconnect: ' + p.tie + ' to reach out — no meaningful reply since ' + p.last + '.';
+    else if (p.s >= 70) action = 'Warm intro via ' + p.tie + '. Add to the shortlist for open ' + p.fn + ' searches.';
+    else action = 'Build the tie: ' + p.tie + ' to invite to the next sector dinner or portco roundtable.';
+    var d = {
+      name: p.name, title: p.title, fn: p.fn, sector: p.sector, pe: p.pe, alum: p.alum, score: p.s, tier: t,
+      badgeStyle: this.badge(t), parts: parts, tieList: tieList, action: action, note: p.note,
+      touches: p.tp.map(function (x) { return { date: x[0], text: x[1], src: x[2] }; })
+    };
+
+    var benchRaw = [['CEO', 9, 22], ['CFO', 14, 19], ['COO', 6, 15], ['Rev cycle', 4, 9], ['Operating Partner', 5, 7], ['CHRO', 2, 6], ['Data/IT', 1, 5]];
+    var max = 36;
+    var bench = benchRaw.map(function (b) {
+      var gap = b[1] < 3;
+      return {
+        f: b[0],
+        strongStyle: 'height: 14px; background: #0F5C5F; width: ' + Math.round(b[1] / max * 100) + '%',
+        warmStyle: 'height: 14px; background: #9FC9C6; width: ' + Math.round(b[2] / max * 100) + '%',
+        label: gap ? b[1] + ' strong · Gap' : b[1] + ' strong',
+        labelStyle: gap ? 'font-size: 12px; font-weight: 700; color: #A14A00; text-align: right' : 'font-size: 12px; color: #2E3B4A; text-align: right'
+      };
+    });
+
+    var cold = people.filter(function (x) { return x.trend === 'cooling'; }).map(function (x) {
+      return { name: x.name, fn: x.fn, tie: x.tie, last: x.last, pick: function () { self.setState({ sel: x.id }); } };
+    });
+
+    return {
+      fnPills: fnPills, viewPills: viewPills, rows: rows, noResults: rows.length === 0,
+      countLabel: rows.length + ' of 612 exec contacts shown (sample)',
+      d: d, bench: bench, cold: cold
+    };
+  }
+}
+
+__comp=new Component({});__render();
+</script>
+</body></html>

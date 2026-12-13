@@ -1,0 +1,366 @@
+<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Linden AI &amp; Data Tools</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: a reference binder. Tabs grouped by who uses each tool down the left (a scrolling strip on phones);
+   one manual at a time on the right. Same type and palette as the Linden betas so it reads as part of the set. */
+:root{
+  --bg:#f6f6f4; --surface:#fcfcfb; --raised:#fff; --ink:#111315; --ink2:#52514e; --muted:#6f6d67;
+  --line:#e1e0d9; --line2:#c3c2b7; --accent:#256abf; --accent-ink:#fff; --accent-soft:#e6f0fc;
+  --warn:#7a4f00; --warn-bg:#fdf1d3;
+  --f-head:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --warn:#f0b948; --warn-bg:#33270b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --warn:#f0b948; --warn-bg:#33270b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);margin:0;padding-block:0 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:28px;line-height:1.15;font-weight:700} h2{font-size:24px;line-height:1.2;font-weight:700} h3{font-size:15px;font-weight:600}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto}
+header{padding:28px 0 18px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);margin-bottom:20px}
+header p{margin:6px 0 0;color:var(--ink2);max-width:66ch;font-size:14px}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.meta{font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+nav.side{position:sticky;top:max(16px,env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:14px}
+.grp{display:flex;flex-direction:column;gap:2px}
+.grp .gl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:0 10px 4px}
+.tab{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:7px 10px;cursor:pointer;color:var(--ink2);font:500 14px/1.3 var(--f-body)}
+.tab:hover{background:var(--surface);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.tab .new{font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--warn);background:var(--warn-bg);border-radius:4px;padding:0 5px;margin-left:auto}
+main{min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:28px clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:18px}
+.panel[hidden]{display:none!important}
+.lead{font-size:16px;color:var(--ink);max-width:66ch;margin:0}
+.q{font-family:var(--f-head);font-size:17px;font-weight:600;color:var(--ink2);margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--ink2)}
+.facts b{font-weight:600;color:var(--ink)}
+.open{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);text-decoration:none;border-radius:6px;padding:8px 14px;font-weight:600;font-size:14px;min-height:40px}
+.open:hover{filter:brightness(1.08)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:12px;max-width:72ch}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+ol.steps li::before{content:counter(s);font-family:var(--f-mono);font-size:13px;font-weight:500;color:var(--accent);background:var(--accent-soft);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+ol.steps b{font-weight:600}
+ul.plain{margin:0;padding-left:20px;max-width:72ch;display:flex;flex-direction:column;gap:6px}
+.note{border:1px solid var(--line);border-radius:8px;padding:12px 14px;max-width:72ch;font-size:14px;background:var(--raised)}
+.note .lbl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--muted);margin-bottom:2px}
+.note.watch{background:var(--warn-bg);border-color:transparent;color:var(--ink)}
+.note.watch .lbl{color:var(--warn)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.rule{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--raised)}
+.rule b{display:block;font-family:var(--f-head);font-size:15px;margin-bottom:2px}
+.rule span{font-size:13.5px;color:var(--ink2)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--raised)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td button.link{background:none;border:0;padding:0;color:var(--accent);font:600 14px var(--f-body);cursor:pointer;text-align:left}
+td button.link:hover{text-decoration:underline}
+tr.grow td{background:var(--bg);padding-top:12px;padding-bottom:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+tr.grow b{font-weight:600;color:var(--ink);margin-right:10px}
+tr.grow span{text-transform:none;letter-spacing:0}
+.gtag{font-size:12px;color:var(--muted);white-space:nowrap}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.pager button{background:none;border:1px solid var(--line2);border-radius:6px;padding:6px 12px;cursor:pointer;font:500 13px var(--f-body);color:var(--ink2)}
+.pager button:hover{border-color:var(--ink2);color:var(--ink)}
+.pager button[hidden]{display:none}
+footer{color:var(--muted);font-size:12px;margin-top:24px}
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:16px}
+  nav.side{position:static;flex-direction:row;gap:4px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+  .grp{flex-direction:row;gap:4px;flex:none}
+  .grp .gl{display:none}
+  .tab{white-space:nowrap;width:auto;border:1px solid var(--line);background:var(--surface)}
+  h1{font-size:24px} h2{font-size:21px}
+}
+@media (prefers-reduced-motion:no-preference){.panel{animation:in .18s ease-out}@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
+/* architecture */
+.arch{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:30px;align-items:start}
+.arch svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.arch .lines path{fill:none;stroke:var(--line2);stroke-width:1.5;transition:stroke .15s,opacity .15s}
+.arch .lines path.on{stroke:var(--accent);stroke-width:2}
+.arch.has-sel .lines path:not(.on){opacity:.2}
+.arch .lines path.inside{stroke-dasharray:4 4}
+.col{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1;min-width:0}
+.col .cl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.col .cl small{display:block;text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;margin-top:2px}
+.nd{display:block;width:100%;text-align:left;background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;color:var(--ink);font:500 13.5px/1.35 var(--f-body);transition:opacity .15s}
+.nd small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:1px}
+.nd:hover{border-color:var(--line2)}
+.nd.on{border-color:var(--accent);background:var(--accent-soft)}
+.nd.lit{border-color:var(--accent)}
+.arch.has-sel .nd:not(.on):not(.lit){opacity:.4}
+.nd.inside{border-style:dashed}
+.plat{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.plat.lit{border-color:var(--accent)}
+.tg{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px;padding:0 2px}
+.inbox{border:1px dashed var(--line2);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.inbox .tg{margin-top:0}
+.adetail{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--raised);font-size:14px;display:flex;flex-direction:column;gap:6px;min-height:84px}
+.adetail b{font-family:var(--f-head);font-size:15px}
+.adetail .srcs{color:var(--ink2)}
+.adetail .srcs span{display:inline-block;background:var(--accent-soft);border-radius:4px;padding:0 6px;margin:2px 4px 0 0;font-size:13px;color:var(--ink)}
+.adetail .link{background:none;border:0;padding:0;color:var(--accent);font:600 14px var(--f-body);cursor:pointer;text-align:left;align-self:flex-start}
+.adetail .link:hover{text-decoration:underline}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.two .note{max-width:none}
+#p-architecture .rules{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+@media (max-width:860px){.arch{grid-template-columns:minmax(0,1fr)}.arch svg.lines{display:none}.arch.has-sel .nd:not(.on):not(.lit){opacity:.6}}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Linden · AI and data betas</div>
+    <h1>Linden AI &amp; Data Tools</h1>
+    <p>One short manual per prototype: what it is for, how to use it, and what to watch. Pick a tool to read its manual, or Architecture to see how they fit together.</p>
+  </div>
+  <div class="meta">Prepared by JD Elder · Nov 2026 · synthetic data</div>
+</header>
+<div class="layout">
+  <nav class="side" id="side" aria-label="Manuals" role="tablist" aria-orientation="vertical"></nav>
+  <main id="main"></main>
+</div>
+<footer>All tools run on synthetic data. Which of them get built, and in what order, would be decided with the Linden team after testing.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const GROUPS=[["start","Start here"],["finance","Finance"],["talent","Human capital"],["partners","Partners and operating partners"],["portco","Portfolio companies"],["deals","Deal workflow"]];
+const SHARE={finance:"Prototype on synthetic data",talent:"Prototype on synthetic data",partners:"Prototype on synthetic data",portco:"Prototype on synthetic data; would run inside the company",deals:"Prototypes on synthetic data; the plugin installs from a file"};
+// steps: [bold label or "", text]
+const TOOLS=[
+ {id:"opportunity-map",url:"./opportunity-map/",open:"Open the Map",g:"partners",n:"Portfolio Opportunity Map",users:"Partners, operating partners",q:"Where is AI most likely to move EBITDA first?",
+  lead:"Shows where AI is most likely to move EBITDA first across an illustrative 23-company healthcare portfolio.",
+  steps:[["","Pick a weight preset (Balanced, Fast payback, Low execution risk, Labor leverage), or set the six criteria sliders from 0 to 5 yourself."],["","Read the map: readiness runs across, EBITDA potential runs up. Upper right is where a pilot is most likely to work and matter. Colors show tiers: the top 6 are Start here, the next 8 are Next, the rest are Later."],["","Click a dot or a row in the ranked list to see where AI could apply, the EBITDA lever, the strongest use cases, an example first pilot and what could go wrong."],["","Use the heatmap at the bottom to see which use cases recur. A column that lights up for many companies is a candidate for one shared build."]],
+  watch:"Scores are illustrative 1–5 judgment calls on a synthetic portfolio, not company data. Re-rank them with the operating partners and management."},
+ {id:"value-creation",url:"./vc-tracker/",open:"Open the Tracker",g:"partners",n:"Value Creation Tracker",users:"Partners, operating partners",q:"Which initiatives are slipping, and which blockers repeat?",
+  lead:"One register of all 42 initiatives across 10 companies, read from monthly reports and board decks.",
+  steps:[["Portfolio view:","the grid shows the worst status for each company and lever. Switch between \"As reported by management\" and \"Based on progress\"; an asterisk marks initiatives reported better than their progress. Click a cell to open that company."],["Where to focus:","patterns across companies and the blockers holding initiatives back, ranked by EBITDA at risk, each with a suggested common response."],["Company detail:","pick a company to see each initiative's progress against where it should be by now, its reported status for Q1 to Q3 and its source page. Draft board questions sit on the right; Copy questions puts them on your clipboard."]],
+  watch:"Progress is a straight-line pace check, with a slower ramp allowed for growth and M&A. An analyst confirms any extraction that changes a status or a dollar figure."},
+ {id:"fee-waterfall",url:"./fee-waterfall/",open:"Open the Check",g:"finance",n:"Fee & Waterfall Check",users:"Finance, fund controller",q:"Do the fee notice and carry figures match the LPA?",
+  lead:"Recomputes every management fee, fee offset and the carried interest waterfall from the LPA and side letters, sets the administrator's figures beside them, and lists only the differences.",sample:"Fund V, the draft Q4 2026 fee notice and the Q3 2026 LP report",
+  steps:[["Exceptions:","three differences, each with its amount, a one-line cause and its LPA section: the Q4 notice is overstated by $460K, Pension B was overbilled $50K in Q3, and accrued carry is overstated by $10.0M. A draft note to the administrator sits beside them (Copy note)."],["","Open \"All 12 checks, and the LPA terms they use\" below the exceptions to see every check and the term behind it."],["Management fees:","pick a quarter to see each LP's commitment, rate, gross fee, offset share and net fee against the administrator's. Shaded rows differ. The table below covers all four quarters and names the cause of each difference."],["Waterfall:","move the fund value slider to see each tier fill and how carry differs between the LPA and the administrator's method. Q3 marks resets it to $750.3M."]],
+  watch:"The administrator stays the system of record; this is an independent second check. Terms are extracted once and confirmed by a person, and every figure is calculated in code."},
+ {id:"portfolio-close",url:"./portfolio-close/",open:"Open Portfolio Close",g:"finance",n:"Portfolio Close",users:"Finance, portfolio analytics",q:"Which monthly packages need attention?",
+  lead:"Tracks each company's monthly package from receipt to clean, watches covenant cushion a quarter ahead, and checks management's commentary against its own numbers.",sample:"the September 2026 close",
+  steps:[["Close status:","one row per company with the day received, four tie-out checks, mapping, variance to budget and an exception count. Select a row for its exceptions: Ivy's package is missing, Birch's cash doesn't tie to the bank, Elm's intercompany doesn't net, and Fir has a new $160K add-back."],["","Accept or send back the suggested mapping for each new account (Hawthorn has three)."],["Covenants:","cushion now (bar) and next quarter (circle), thinnest first; Cypress breaks next quarter. Select a company for its leverage trend and a suggested next step. Show table switches to the numbers."],["Commentary check:","pick a company to see each management claim recomputed (Birch says EBITDA is 4% below budget; the package shows −9.8%) and a draft paragraph for the quarterly update. Copy this paragraph, or Copy portfolio update for every company at once."]],
+  watch:"A flag is a question for the company CFO, not a finding. A person approves any mapping that changes EBITDA."},
+ {id:"fund-metrics",url:"./fund-metrics/",open:"Open the Hub",g:"finance",n:"Fund Metrics Hub",users:"Finance, investor relations",q:"What are the fund's numbers, and did any change after LPs saw them?",
+  lead:"One governed source of financial and valuation metrics for LP reporting.",sample:"Fund V, Q3 2026 marks",
+  steps:[["Ask the database:","click one of six built-in questions, or type your own and it matches the nearest one. Each answer shows the query that produced it."],["Valuation bridge:","splits the quarter's fair value change into earnings, multiples and net debt, by company, with draft commentary for the LP letter and a note on what to check before it goes out."],["Reported vs. now:","lists figures that changed after the Q2 LP report (Birch and Elm restatements) and the consistency checks to clear before the Q3 report."],["LP schedule:","an ILPA-style table. Hover any underlined cell to see its source; Copy as CSV exports it."]],
+  watch:"In this beta, typed questions can only match the six built-in queries. Past LP reports are frozen snapshots, and any later change raises a flag someone must close."},
+ {id:"talent-network",url:"./talent-network/",open:"Open the Network",g:"talent",n:"Talent Network Mockup",users:"Human capital, operating partners",q:"Who does Linden already know for an exec or operating partner role?",
+  lead:"Finds executives and operating partner candidates the firm already knows, and shows who knows them best. Built from Outlook, Teams and Salesforce metadata.",
+  steps:[["","Filter by function (CEO, CFO, COO, CHRO, Data/IT, Rev cycle, Operating Partner)."],["","Narrow the view to strong ties, Linden portco alumni or relationships going cold."],["","Select a person to see their score, closest Linden tie, other connections, recent touch points and CRM notes."],["","Follow the suggested next step: a warm intro, building the tie, or reconnecting."],["","Check bench coverage by function to spot gaps (CHRO and Data/IT in the sample)."]],
+  extra:["How to read the score (0–100)","Recency 30%, frequency 25%, reciprocity 20%, meetings vs. email 15%, tenure 10%. Strong is 70+, warm is 40–69, cold is below 40."],
+  watch:"It reads metadata only (who, when, how often), never message bodies, and individuals can exclude contacts. A high score means frequent contact, not a good fit; the hiring judgment stays with people."},
+ {id:"leadership-bench",url:"./leadership-bench/",open:"Open the Bench",g:"talent",n:"Leadership Bench",users:"Human capital, deal leads",q:"Which leadership gaps put a plan at risk?",
+  lead:"Ties leadership risk to each company's value creation plan, across 10 companies and 6 leadership roles.",
+  steps:[["Leadership bench:","each seat is rated Strong, Gap, Interim or At risk; ★ marks roles the plan depends on and S an open search. Tick \"Only roles the value-creation plan depends on\" to narrow the grid. Click a seat for tenure, successor and a suggested next step."],["Executive pay:","pick a function to compare base, bonus and equity at each company against a market range. Retention risks and offer guidance for open seats appear on the right; Show table switches to the numbers."]],
+  watch:"Seat ratings come from the quarterly talent review, not a model. Market pay ranges are placeholders until a real survey is loaded, and individual pay is visible to the talent team and deal leads only."},
+ {id:"executive-assessment",url:"./exec-assessment/",open:"Open the Assessment",g:"talent",n:"Executive Assessment",users:"Hiring panels, human capital",q:"How robust is the panel's choice of candidate?",
+  lead:"Runs a C-suite hire with the discipline of an investment decision.",sample:"the Ivy CEO search, four finalists",
+  steps:[["Compare and decide:","the page opens here, with the panel's ratings filled in. See weighted scores with the spread between raters, the share of 500 alternative weightings in which each candidate comes out on top, and a heatmap that flags low-confidence ratings. Turn on the committee's reference rule to cap any rating a reference contradicts."],["","Pick a finalist to see the two biggest risks and what to test before an offer. Copy decision record puts the evidence on your clipboard for the committee."],["Evidence by candidate:","pick Candidate A to D. Change any panel rating (1 to 4) and everything updates. References are filed as confirms, complicates or contradicts."],["Scorecard and weights:","set the weight of each of six competencies. Open Rating anchors to see what each score means; Reset weights restores the defaults."]],
+  watch:"The AI organizes evidence only; it never rates, ranks or recommends a person. Illinois has notice rules for AI in hiring, so counsel should review before real use."},
+ {id:"claim-desk",url:"./claim-desk/",open:"Open the Desk",g:"portco",n:"Claim Substantiation Desk",users:"Medical, regulatory and quality reviewers at portfolio companies",q:"Is every claim in this draft supported, and who keeps the time saved?",
+  lead:"Checks each claim in a regulated draft against its source documents and the rulebook for that document type, then builds an annotated reference pack for the reviewer. One engine covers pharma commercialization, medical communications, clinical research review and medtech regulatory work.",sample:"an HCP promotional email, a study consent form and a device clinical evaluation report, all fictional",
+  steps:[["Rulebook:","pick Promotional piece (MLR), Consent form (IRB) or Device file (EU MDR). The same engine runs each one; only the rules and sources change."],["Review:","claims in the draft are underlined as Supported, Revise or Block. Select a claim or a passage to see the source it was checked against and a suggested fix. Missing required elements, such as safety information, appear below the draft."],["Reference pack:","every claim mapped to its source and location. Copy reference pack puts it on your clipboard for the review meeting."],["Margin bridge:","set volume, hours, rates and time saved for one service line, then switch between hourly billing and fixed-fee. At the default settings, EBITDA falls from $6.8M to $3.7M under hourly billing and rises to $7.8M under fixed-fee pricing."],["Where it applies:","the business types the engine fits, with the rulebook, documents and issues it catches for each, including revenue cycle appeals."]],
+  watch:"The tool flags and drafts; a qualified reviewer approves every change and the existing sign-off stays in place. The margin bridge is an illustrative model of one service line, not a forecast for any company."},
+ {id:"claims-triage",url:"./claims-triage/",open:"Open Claims Triage",g:"portco",n:"Claims Triage",users:"Revenue cycle teams at portfolio companies",q:"Which denied claims should staff work first?",
+  lead:"Ranks denied claims by expected recovery per hour of staff time and drafts appeals for a person to review.",sample:"a batch of 240 denied claims",
+  steps:[["Work queue:","filter by payer, denial type, deadline and status; sort by priority, expected recovery, deadline, amount or oldest denial; or search a claim ID. Copy queue as CSV exports the list."],["","Select a claim to see why it ranks where it does and its draft appeal. Facts the chart must confirm are marked in [brackets]; a person edits, signs and submits."],["Impact:","move the staff hours slider to compare expected recovery when claims are worked in priority order, oldest first, or largest dollars first. Enter annual denied dollars to scale the result."]],
+  watch:"Drafts are fill-in templates in this beta, and nothing is sent automatically. Claims past deadline are flagged for good-cause review, not dropped. In real use it runs inside the company's own systems under a business associate agreement."},
+ {id:"production-scheduling",url:"./production-scheduling/",open:"Open Scheduling",g:"portco",n:"Production Scheduling",users:"Plant and operations leaders at portfolio companies",q:"What job sequence cuts late orders and changeovers?",
+  lead:"Sequences a two-week backlog of 46 orders on 4 machines so fewer orders ship late and less time goes to changeovers.",
+  steps:[["Schedule:","compare the Gantt chart for today's rule (rush orders first, then earliest due date) with the optimized plan. Hover a bar for its machine, times and status."],["","Test what-ifs: Machine 2 down on days 3 and 4, 3 added rush orders, or demand up 15%. Reset returns to the base case."],["","Move the cost of one late hour slider. A high value protects due dates; a low value saves changeover time."],["","Read the note above the charts. When no weighting beats today's rule, the plant is short of capacity and resequencing won't fix it."],["","Enter contribution per machine hour to value the saved changeover time. The Orders tab lists every order under both plans, filtered to late ones if you like."]],
+  watch:"The plan is a recommendation. The planner approves it, and nothing is released to the floor automatically."},
+ {id:"ic-pre-read",url:"./ic-preread/",open:"Open the Tracker",g:"deals",n:"IC Pre-Read Tracker",users:"Deal teams, IC chair",q:"Which IC questions could change the decision?",
+  lead:"Helps the deal team focus on the questions most likely to change the IC vote.",sample:"Project Harbor, 23 questions merged into 10 topics",
+  steps:[["Viewing as:","choose Deal team (who asked stays hidden unless the member chose to be named) or IC chair (members identified for follow-up)."],["Priorities:","topics ranked by severity × how many members raised it × returns impact. Tick \"Not yet answered only\" to shorten the list."],["","Select a topic to see its merged questions, set its status (Open, Partly answered, Answered, Answer + condition) and edit the draft answer. Each answer lists its sources."],["Copy pre-IC addendum:","the button above the topics puts the answers, in priority order, on your clipboard to send before IC."],["Conviction poll:","round 1 and round 2 score distributions and the top concerns named. Nobody, including the chair, sees individual scores."]],
+  watch:"The ranking is a starting point; the IC chair decides what gets discussion time."},
+ {id:"deal-triage",url:"./deal-triage/",open:"Open Deal Triage",g:"deals",n:"Deal Triage",users:"Partners, deal teams",q:"Which of this week's inbound deals deserve senior time, and which have a conflict?",
+  lead:"Reads the week's teasers and CIMs from a shared deals mailbox, screens each one with the Linden deal screen, and sorts it into four decisions with banker questions or a pass note drafted.",sample:"11 messages, 8 fictional deals",
+  steps:[["Board:","deals sit in Priority diligence, Partner review, Watch or Pass, soonest IOI first. Chips mark firm memory (seen before, add-on fit, banker history, conflict check) and IOI dates within 14 days."],["Screen:","select a deal to see why it landed there, the process details (banker, IOI date, NDA status) and the seller's revenue, reported EBITDA, seller-adjusted EBITDA and add-backs. Add-backs above 25% of adjusted EBITDA are highlighted."],["Mandate and claims:","the mandate check compares the deal with Linden's public statements. The claims table marks each statement as Seller claim, Corroborated or Contradicted; a teaser can only corroborate."],["Draft:","copy the first banker-call questions, the watch note or the pass note. A pass note to a banker does not name the portfolio company behind a conflict."],["Partner call:","use the dropdown to move a deal to another decision. The change saves in your browser only."],["Intake log:","open it below the board to see each message read, how it was classified and which deal it became. Click a result to jump to that deal."]],
+  watch:"A screen is a first pass, not a recommendation to bid. The mandate check uses Linden's published profile until Linden supplies its own criteria. Real use would read a shared deals mailbox after Linden IT and compliance review, and a person decides every call; nothing goes to a banker automatically."},
+ {id:"exit-watch",url:"./sourcing-watchlist/",open:"Open the Watchlist",g:"deals",n:"Sourcing Watchlist",users:"Partners, deal teams",q:"Which sponsor-backed healthcare companies are likely to trade soon, and who here knows them?",
+  lead:"Tracks sponsor-backed companies across provider services, pharma services and medical products, ranks them by how likely they are to trade soon and how well they fit, and shows who at the firm knows them best.",sample:"36 companies owned by 10 sponsors",
+  steps:[["Watchlist:","companies ranked by priority, which combines likely to trade and fit. Filter by sector, set a minimum likelihood, pick a sponsor, or tick Strong fit only or Not in the CRM yet."],["","Select a company to see why now (years held against its sector's typical hold, the sponsor's fund age, whether the sponsor is raising, debt maturity and recent signals such as a new CFO or a banker hired), the relationship owner and a suggested next step. Copy brief puts a short summary on your clipboard."],["Send to CRM:","add a company to a target list such as Platform targets, 2027 or Add-on candidates for current platforms, with an owner, a next step and a due date. Or add companies to the shortlist and send them all at once."],["Hold map and Sponsors:","see years held against fund age for every company, and each sponsor's fund vintage, whether it is raising and how many of its companies are on the list."],["How it scores:","change the signal weights or the EBITDA range for fit, and every ranking updates."]],
+  extra:["How to read the scores (0–100)","Likely to trade weights hold length against the sector's typical hold (about six years), fund age, a sponsor raising, debt maturing within three years and recent signals. Fit combines sector, size within the EBITDA range and a link to a current platform. Priority is the two multiplied."],
+  watch:"A long hold makes a sale more likely, not certain. Real use would draw holdings from a licensed data provider and relationships from the CRM, and shortlist and CRM choices in this beta save only in your browser."},
+ {id:"linden-plugin",url:"./plugin-guide/",open:"Open the plugin guide",g:"deals",n:"Linden plugin",users:"Deal teams",q:"How does diligence build on itself instead of starting over?",
+  lead:"Connects the deal workflow from sector work and the first screen through valuation, diligence, IC, ownership and exit: 25 connected skills (version 2.0.0-beta.12) sharing one record per deal. A separate plugin guide covers each step and walks through a worked example.",
+  bullets:["Each skill reads the deal record first and writes its findings back, so work builds on itself instead of starting over.","Claims are graded by the strength of their evidence. Seller-commissioned work, such as a sell-side QoE, can contradict the seller but never validate the seller's figures.","Earlier work is marked out of date when the evidence it rests on changes, with the reason; inputs you choose, such as the entry multiple, are logged as your decisions.","Figures that drive a decision are computed in code (returns, valuation, the EBITDA bridge, expected value and walk-away price, and in ownership the variance bridge and covenant headroom), and every brief is audited: each figure traced to the record, a calculator or a cited source.","The IC recommendation follows from six tests and lands on one of four calls: Pursue, Pursue at our price, Pass with triggers to come back, or Pass. The memo recommends; the decision is the IC's.","The closing case is frozen at final IC; ownership compares actuals with it rather than writing over it."],
+  watch:"Still a beta. The plugin does not invent Linden's return hurdles, leverage limits or valuation ranges, and the QoE review does not replace an accounting firm's report."}
+];
+const ORDER=["overview","architecture"].concat(...GROUPS.filter(g=>g[0]!=="start").map(g=>TOOLS.filter(t=>t.g===g[0]).map(t=>t.id)));
+const gname=g=>GROUPS.find(x=>x[0]===g)[1];
+
+/* nav */
+let nav="";
+GROUPS.forEach(([g,label])=>{
+  const items=g==="start"?[{id:"overview",n:"Overview"},{id:"architecture",n:"Architecture"}]:TOOLS.filter(t=>t.g===g);
+  nav+=`<div class="grp" role="presentation"><div class="gl" aria-hidden="true">${esc(label)}</div>${items.map(t=>`<button class="tab" role="tab" id="tab-${t.id}" aria-controls="p-${t.id}" data-id="${t.id}" aria-selected="false" tabindex="-1">${esc(t.n)}</button>`).join("")}</div>`;
+});
+$("#side").innerHTML=nav;
+
+/* panels */
+function pager(id){const i=ORDER.indexOf(id),p=ORDER[i-1],n=ORDER[i+1];const nm=x=>x==="overview"?"Overview":x==="architecture"?"Architecture":TOOLS.find(t=>t.id===x).n;
+  return `<div class="pager"><button type="button" data-go="${p||""}" ${p?"":"hidden"}>← ${p?esc(nm(p)):""}</button><button type="button" data-go="${n||""}" ${n?"":"hidden"}>${n?esc(nm(n)):""} →</button></div>`}
+let html=`<section class="panel" role="tabpanel" id="p-overview" aria-labelledby="tab-overview">
+  <div class="eyebrow">Overview</div><h2>Fourteen early prototypes and the plugin, one manual each</h2>
+  <p class="lead">Each manual covers what the tool is for, how to use it and what to watch. All run on synthetic data. The Architecture page shows how all of them run on one shared data platform.</p>
+  <h3>Three rules apply to every tool</h3>
+  <div class="rules">
+    <div class="rule"><b>Numbers come from code, not the model.</b><span>The model drafts words and flags issues; every figure is calculated from source data and shows its source.</span></div>
+    <div class="rule"><b>People decide.</b><span>Nothing reaches an IC, an LP, a candidate or a payer without a person approving it.</span></div>
+    <div class="rule"><b>Synthetic today.</b><span>Company and people names are invented; treat outputs as illustrations of the workflow.</span></div>
+  </div>
+  <div class="note"><span class="lbl">Edits stay in your browser</span>In several of the betas, changes you make (statuses, answers, ratings, mappings) save only on your device, so other people won't see them.</div>
+  <h3>The tools</h3>
+  <div class="tablewrap"><table><thead><tr><th>Tool</th><th>Main users</th><th>Question it answers</th></tr></thead><tbody>${GROUPS.filter(g=>g[0]!=="start").map(([g,label])=>`<tr class="grow"><td colspan="3"><b>${esc(label)}</b><span>${esc(SHARE[g])}</span></td></tr>`+TOOLS.filter(t=>t.g===g).map(t=>`<tr><td><button type="button" class="link" data-go="${t.id}">${esc(t.n)}</button></td><td>${esc(t.users)}</td><td>${esc(t.q)}</td></tr>`).join("")).join("")}</tbody></table></div>
+  ${pager("overview")}
+</section>`;
+/* architecture */
+const SRC=[
+ {id:"pkg",n:"Company reporting packages",s:"Monthly. Trial balances, KPI packs, budgets, management commentary"},
+ {id:"fund",n:"Fund accounting and administrator",s:"Monthly. Marks, cash flows, fee notices; LP reports frozen each quarter"},
+ {id:"crm",n:"CRM and the deals mailbox",s:"Daily. Pipeline, bankers, inbound teasers, relationships"},
+ {id:"docs",n:"Document store and data rooms",s:"Per deal. CIMs, models, IC and board decks, credit agreements, LPA"},
+ {id:"hr",n:"Human capital records",s:"Quarterly. Roster, succession, pay and equity, interview notes"},
+ {id:"comms",n:"Email and calendar metadata",s:"Continuous. Who, when, how often; never message bodies"},
+ {id:"public",n:"Public information",s:"Quarterly. Company descriptions, sponsor holdings, fund vintages"},
+ {id:"inside",n:"Systems inside a portfolio company",s:"Daily. Billing and claims, ERP and MES, regulated drafts; never leave the company",inside:true}
+];
+const PLAT=[
+ {id:"wh",n:"Governed warehouse",s:"One set of definitions, data tiers, frozen snapshots, audit trail"},
+ {id:"kn",n:"Knowledge layer",s:"Documents indexed to source and page; deal records; the initiative register"},
+ {id:"ml",n:"Model layer",s:"Drafts words, flags issues, writes queries, extracts terms for a person to confirm. Computes no figures"}
+];
+const USES={"opportunity-map":["public"],"value-creation":["docs","pkg"],"ic-pre-read":["docs","crm"],"fee-waterfall":["fund","docs"],"portfolio-close":["pkg","docs"],"fund-metrics":["fund","pkg"],"talent-network":["comms","crm"],"leadership-bench":["hr","fund"],"executive-assessment":["hr"],"claim-desk":["inside"],"claims-triage":["inside"],"production-scheduling":["inside"],"deal-triage":["crm","docs","public"],"exit-watch":["public","crm"],"linden-plugin":["docs","crm"]};
+const INSIDE=["claim-desk","claims-triage","production-scheduling"];
+const CONTROLS=[["Data tiers","Public, firm confidential, restricted and regulated. Each tool is approved for named tiers only."],["Patient and plant data stay at the company","Tools inside a portfolio company run in its environment under its agreements; the firm sees aggregates only."],["Permissions follow existing access","Single sign-on and role-based access: deal teams see their deals, pay stays with human capital, the IC poll stays anonymous."],["Enterprise AI terms","No training on firm data, set retention, audit logs, a known list of subprocessors."],["Audit trail","Every answer stores its query and sources; LP reports are frozen snapshots, and a change after a report raises a flag someone must close."]];
+function archPanel(){
+ const node=(t,kind,extra="")=>`<button type="button" class="nd${extra}" data-arch="${kind}:${t.id}">${esc(t.n)}<small>${esc(t.s)}</small></button>`;
+ let tools="";
+ GROUPS.filter(g=>g[0]!=="start").forEach(([g,label])=>{
+   const ts=TOOLS.filter(t=>t.g===g&&!INSIDE.includes(t.id));
+   if(ts.length)tools+=`<div class="tg">${esc(label)}</div>`+ts.map(t=>node({id:t.id,n:t.n,s:t.q},"tool")).join("");
+ });
+ tools+=`<div class="inbox"><div class="tg">Inside the portfolio company</div>${INSIDE.map(id=>{const t=TOOLS.find(x=>x.id===id);return node({id:t.id,n:t.n,s:t.q},"tool"," inside")}).join("")}</div>`;
+ return `<section class="panel" role="tabpanel" id="p-architecture" aria-labelledby="tab-architecture" hidden>
+  <div class="eyebrow">Architecture</div><h2>One platform, fifteen thin tools</h2>
+  <p class="lead">Existing systems load into a governed warehouse with one set of definitions. The knowledge and model layers work from it, and every tool reads the same numbers. Select a tool to see what it draws on, or a source to see what depends on it.</p>
+  <div class="arch" id="arch"><svg class="lines" aria-hidden="true"></svg>
+   <div class="col"><div class="cl">Sources<small>What Linden and its companies already have</small></div>${SRC.map(s=>node(s,"src",s.inside?" inside":"")).join("")}</div>
+   <div class="col"><div class="cl">Platform<small>Built once, shared by every tool</small></div><div class="plat" id="plat">${PLAT.map(p=>node(p,"plat")).join("")}</div><div class="note" style="font-size:13px;max-width:none">The warehouse and the connectors are most of the effort. Each tool on top is small, so the second tool costs far less than the first.</div></div>
+   <div class="col"><div class="cl">Tools<small>Grouped by who uses them</small></div>${tools}</div>
+  </div>
+  <div class="adetail" id="adetail" aria-live="polite"></div>
+  <h3>Controls that apply to every tool</h3>
+  <div class="rules">${CONTROLS.map(c=>`<div class="rule"><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join("")}</div>
+  <h3>What is shared, what each tool adds</h3>
+  <div class="two"><div class="note"><span class="lbl">Shared</span>Connectors to the source systems, one set of definitions (EBITDA, add-backs, covenant terms), frozen snapshots of what LPs saw, permissions that follow existing access, and the audit trail.</div><div class="note"><span class="lbl">Per tool</span>Its checks, its screen and its draft text. Nothing on the right computes a figure the platform does not hold, and nothing reaches an IC, an LP, a candidate or a payer without a person approving it.</div></div>
+  ${pager("architecture")}
+ </section>`;
+}
+let sel=null;
+function archDetail(){
+  const d=$("#adetail");
+  if(!sel){d.innerHTML=`<b>How to read it</b><span>Data flows left to right. Solid lines pass through the platform; dashed lines stay inside a portfolio company. Select any box to trace it.</span>`;return}
+  const [kind,id]=sel.split(":");
+  if(kind==="tool"){const t=TOOLS.find(x=>x.id===id);const srcs=USES[id].map(s=>SRC.find(x=>x.id===s).n);
+    d.innerHTML=`<b>${esc(t.n)}</b><span class="srcs">Draws on: ${srcs.map(s=>`<span>${esc(s)}</span>`).join("")}</span><span>${esc(INSIDE.includes(id)?"Runs inside the portfolio company's own environment; the firm sees aggregates only.":t.lead)}</span><button type="button" class="link" data-go="${id}">Open the manual →</button>`}
+  else if(kind==="src"){const s=SRC.find(x=>x.id===id);const ts=TOOLS.filter(t=>USES[t.id].includes(id));
+    d.innerHTML=`<b>${esc(s.n)}</b><span class="srcs">Feeds: ${ts.map(t=>`<span>${esc(t.n)}</span>`).join("")}</span><span>${esc(s.s)}</span>`}
+  else{const p=PLAT.find(x=>x.id===id);d.innerHTML=`<b>${esc(p.n)}</b><span>${esc(p.s)}</span><span class="srcs">Shared by every tool that runs at the firm.</span>`}
+}
+function archLight(){
+  const a=$("#arch");a.classList.toggle("has-sel",!!sel);
+  a.querySelectorAll(".nd").forEach(n=>n.classList.remove("on","lit"));
+  a.querySelectorAll("path").forEach(p=>p.classList.remove("on"));
+  $("#plat").classList.remove("lit");
+  if(!sel)return;
+  const [kind,id]=sel.split(":");const node=a.querySelector(`[data-arch="${sel}"]`);if(node)node.classList.add("on");
+  const lt=[],ls=[];
+  if(kind==="tool"){ls.push(...USES[id]);lt.push(id)}
+  else if(kind==="src"){lt.push(...TOOLS.filter(t=>USES[t.id].includes(id)).map(t=>t.id));ls.push(id)}
+  else{lt.push(...TOOLS.filter(t=>!INSIDE.includes(t.id)).map(t=>t.id));ls.push(...SRC.filter(s=>!s.inside).map(s=>s.id))}
+  lt.forEach(t=>{const n=a.querySelector(`[data-arch="tool:${t}"]`);if(n)n.classList.add("lit");a.querySelectorAll(`path[data-tool="${t}"]`).forEach(p=>p.classList.add("on"))});
+  ls.forEach(s=>{const n=a.querySelector(`[data-arch="src:${s}"]`);if(n)n.classList.add("lit");a.querySelectorAll(`path[data-src="${s}"]:not(.inside)`).forEach(p=>p.classList.add("on"))});
+  const viaPlatform=kind==="plat"||(kind==="src"&&id!=="inside")||(kind==="tool"&&!INSIDE.includes(id));
+  if(viaPlatform)$("#plat").classList.add("lit");
+}
+function drawArch(){
+  const a=$("#arch");if(!a||a.offsetWidth===0)return;const svg=a.querySelector("svg.lines");const R=a.getBoundingClientRect();
+  const box=el=>{const r=el.getBoundingClientRect();return{l:r.left-R.left,r:r.right-R.left,t:r.top-R.top,b:r.bottom-R.top,cy:(r.top+r.bottom)/2-R.top}};
+  const plat=box($("#plat"));const el=(k,id)=>a.querySelector(`[data-arch="${k}:${id}"]`);
+  const clamp=y=>Math.min(Math.max(y,plat.t+14),plat.b-14);
+  const curve=(x1,y1,x2,y2)=>`M${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1+(x2-x1)/2).toFixed(1)} ${y1.toFixed(1)}, ${(x1+(x2-x1)/2).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  let d="";
+  SRC.filter(s=>!s.inside).forEach(s=>{const b=box(el("src",s.id));d+=`<path data-src="${s.id}" d="${curve(b.r,b.cy,plat.l,clamp(b.cy))}"/>`});
+  TOOLS.filter(t=>!INSIDE.includes(t.id)).forEach(t=>{const b=box(el("tool",t.id));d+=`<path data-tool="${t.id}" d="${curve(plat.r,clamp(b.cy),b.l,b.cy)}"/>`});
+  const ins=box(el("src","inside"));
+  INSIDE.forEach(id=>{const b=box(el("tool",id));d+=`<path class="inside" data-tool="${id}" data-src="inside" d="${curve(ins.r,ins.cy,b.l,b.cy)}"/>`});
+  svg.setAttribute("viewBox",`0 0 ${a.offsetWidth} ${a.offsetHeight}`);svg.innerHTML=d;archLight();
+}
+html+=archPanel();
+TOOLS.forEach(t=>{
+  html+=`<section class="panel" role="tabpanel" id="p-${t.id}" aria-labelledby="tab-${t.id}" hidden>
+   <div class="eyebrow">${esc(gname(t.g))}</div><h2>${esc(t.n)}</h2>
+   <p class="q">${esc(t.q)}</p>
+   <p class="lead">${esc(t.lead)}</p>
+   ${t.url?`<a class="open" href="${t.url}">${esc(t.open||("Open "+t.n))} &nearr;</a>`:""}
+   <div class="facts"><span><b>Main users:</b> ${esc(t.users)}</span><span><b>Status:</b> ${esc(SHARE[t.g])}</span>${t.sample?`<span><b>Sample:</b> ${esc(t.sample)}</span>`:""}</div>
+   ${t.steps?`<h3>How to use it</h3><ol class="steps">${t.steps.map(s=>`<li><span>${s[0]?`<b>${esc(s[0])}</b> `:""}${esc(s[1])}</span></li>`).join("")}</ol>`:""}
+   ${t.bullets?`<h3>How it works</h3><ul class="plain">${t.bullets.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`:""}
+   ${t.extra?`<div class="note"><span class="lbl">${esc(t.extra[0])}</span>${esc(t.extra[1])}</div>`:""}
+   ${t.watch?`<div class="note watch"><span class="lbl">Watch</span>${esc(t.watch)}</div>`:""}
+   ${pager(t.id)}
+  </section>`;
+});
+$("#main").innerHTML=html;
+$("#arch").addEventListener("click",e=>{const n=e.target.closest("[data-arch]");if(!n)return;sel=sel===n.dataset.arch?null:n.dataset.arch;archLight();archDetail()});
+archDetail();
+window.addEventListener("resize",()=>{if(!$("#p-architecture").hidden)drawArch()});
+if(document.fonts)document.fonts.ready.then(()=>{if(!$("#p-architecture").hidden)drawArch()});
+
+/* switching */
+const tabs=[...document.querySelectorAll(".tab")];
+function show(id,focus,scroll){
+  if(!ORDER.includes(id))id="overview";
+  ORDER.forEach(x=>{$("#p-"+x).hidden=x!==id});
+  if(id==="architecture")requestAnimationFrame(drawArch);
+  tabs.forEach(b=>{const on=b.dataset.id===id;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;if(on&&focus)b.focus();if(on&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"nearest"})});
+  try{history.replaceState(null,"","#"+id)}catch(e){}
+  if(scroll)window.scrollTo({top:0});
+}
+tabs.forEach(b=>{
+  b.addEventListener("click",()=>show(b.dataset.id,false,false));
+  b.addEventListener("keydown",e=>{const i=tabs.indexOf(b);let j=null;
+    if(e.key==="ArrowDown"||e.key==="ArrowRight")j=(i+1)%tabs.length;else if(e.key==="ArrowUp"||e.key==="ArrowLeft")j=(i-1+tabs.length)%tabs.length;else if(e.key==="Home")j=0;else if(e.key==="End")j=tabs.length-1;
+    if(j!==null){e.preventDefault();show(tabs[j].dataset.id,true,false)}});
+});
+$("#main").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g&&g.dataset.go)show(g.dataset.go,false,true)});
+show((location.hash||"").slice(1),false,false);
+})();
+</script>
+
+</body></html>

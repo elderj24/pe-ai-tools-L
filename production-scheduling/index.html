@@ -1,0 +1,322 @@
+<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Production Scheduling Beta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@600;700&display=swap">
+<style>
+/* Concept: a planner's board. Two Gantt charts on one time scale (today's rule vs the optimized dispatch), with what-ifs above.
+   Blue = on-time work, orange + triangle = late, hatched gray = changeover. */
+:root{
+  --bg:#f6f6f4; --surface:#fcfcfb; --raised:#fff; --ink:#111315; --ink2:#52514e; --muted:#6f6d67; --axis:#898781;
+  --line:#e1e0d9; --line2:#c3c2b7; --accent:#256abf; --accent-ink:#fff; --accent-soft:#e6f0fc;
+  --s1:#2a78d6; --s1ink:#fff; --s2:#eb6834; --s2ink:#111315; --chg:#c3c2b7; --down:#898781;
+  --good:#006300; --good-bg:#e4f3e4; --bad:#b02a2a; --warn:#7a4f00; --warn-bg:#fdf1d3;
+  --f-head:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198; --axis:#898781;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --s1:#3987e5; --s1ink:#fff; --s2:#d95926; --s2ink:#fff; --chg:#4a4a46; --down:#5a5954;
+  --good:#4fd04f; --good-bg:#12301a; --bad:#f08a85; --warn:#f0b948; --warn-bg:#33270b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198; --axis:#898781;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --s1:#3987e5; --s1ink:#fff; --s2:#d95926; --s2ink:#fff; --chg:#4a4a46; --down:#5a5954;
+  --good:#4fd04f; --good-bg:#12301a; --bad:#f08a85; --warn:#f0b948; --warn-bg:#33270b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);margin:0;padding-block:0 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px;line-height:1.15;font-weight:700} h2{font-size:18px;font-weight:600} h3{font-size:14px;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1360px;margin:0 auto}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:500}
+header{padding:28px 0 14px} header p{margin:6px 0 0;color:var(--ink2);max-width:70ch}
+.banner{background:var(--warn-bg);color:var(--warn);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12.5px;margin-bottom:14px}
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;color:var(--ink2);font-weight:500;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.hint{font-size:12px;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.ctl label.chk{display:flex;gap:8px;align-items:center;cursor:pointer}
+.ctl input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.sl{display:flex;align-items:center;gap:10px}
+.sl input{accent-color:var(--accent);width:160px}
+.btn{background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--ink2)}
+.btn.small{padding:4px 9px;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:2px}
+.kpi .v b{font-family:var(--f-head);font-size:24px;font-weight:600;line-height:1.2}
+.kpi .v s{color:var(--muted);text-decoration:none;font-size:13px}
+.kpi .d{font-size:12.5px;margin-top:2px}
+.good{color:var(--good)} .bad{color:var(--bad)}
+.gantt{position:relative;margin-top:10px}
+.gantt svg{width:100%;height:auto;display:block}
+.gtitle{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--ink2);margin:8px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.bar{cursor:default}
+.bar:hover{filter:brightness(1.08);stroke:var(--ink);stroke-width:1.5}
+.tip{position:absolute;pointer-events:none;background:var(--raised);border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.14);z-index:5;min-width:200px}
+.tip .t{font-weight:600;margin-bottom:3px}.tip .r{display:flex;justify-content:space-between;gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.filters{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+select,input[type=number]{background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:6px 10px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.r,th.r{text-align:right}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:500}
+.pill.late{background:var(--warn-bg);color:var(--warn)}
+.pill.ok{background:var(--good-bg);color:var(--good)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0 4px}
+.stat{border-left:3px solid var(--line2);padding:2px 0 2px 10px}
+.stat .l{font-size:12px;color:var(--muted)} .stat .v{font-family:var(--f-head);font-size:22px;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.step{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.step b{display:block;font-family:var(--f-head);margin-bottom:2px}.step small{color:var(--ink2);display:block}
+.step.mock{border-style:dashed}
+.tag{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.tag.real{color:var(--good)} .tag.mockt{color:var(--warn)}
+ul.clean{margin:6px 0;padding-left:18px} ul.clean li{margin:3px 0}
+section[hidden]{display:none!important}
+footer{color:var(--muted);font-size:12px;margin-top:24px;max-width:90ch}
+@media (max-width:560px){h1{font-size:22px}.sl input{width:120px}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Beta · manufacturing operations</div>
+  <h1>Production scheduling and changeover optimizer</h1>
+  <p>Sequences a two-week backlog across four machines to cut late orders and changeovers.</p>
+</header>
+<div class="banner" role="note"><b>Synthetic data.</b> Companies, people and figures are invented.</div>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="t-plan" aria-selected="true" aria-controls="p-plan">Schedule</button>
+  <button role="tab" id="t-jobs" aria-selected="false" aria-controls="p-jobs">Orders</button>
+</nav>
+
+<section id="p-plan" role="tabpanel" aria-labelledby="t-plan">
+  <div class="card">
+    <div class="ctl">
+      <label class="chk"><input type="checkbox" id="s-down"> Machine 2 down, days 3 and 4</label>
+      <label class="chk"><input type="checkbox" id="s-rush"> Add 3 rush orders</label>
+      <label class="chk"><input type="checkbox" id="s-dem"> Demand +15%</label>
+      <div class="sl"><label for="alpha">Cost of one late hour</label><input type="range" id="alpha" min="0.5" max="10" step="0.5" value="4"><b class="num" id="alpha-v">4</b><span class="hint">changeover hours</span></div>
+      <button class="btn small" id="reset" type="button">Reset</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0">The optimizer tries nine weightings of due dates against changeovers, plus today's rule, and keeps the plan with the lowest total cost. This slider sets how many changeover hours you would trade to avoid one hour of lateness: a high value protects due dates, a low value saves changeover time.</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="banner" id="note" role="status" hidden></div>
+  <div class="card">
+    <div class="gtitle"><h2>Today's rule</h2><span class="hint">Rush first, then earliest due date, each order to the machine that finishes it soonest</span></div>
+    <div class="gantt" id="g-base"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="gtitle"><h2>Optimized dispatch</h2><span class="hint" id="pick">Same machines, same orders, same time scale</span></div>
+    <div class="gantt" id="g-opt"></div>
+    <div class="legend" aria-label="Legend">
+      <span><i style="background:var(--s1)"></i>On time</span>
+      <span><i style="background:var(--s2)"></i>Finishes late ▲</span>
+      <span><i style="background:repeating-linear-gradient(45deg,var(--chg) 0 3px,transparent 3px 6px);border:1px solid var(--line2)"></i>Changeover</span>
+      <span><i style="background:repeating-linear-gradient(-45deg,var(--down) 0 3px,transparent 3px 6px)"></i>Machine down</span>
+      <span class="hint">R = rush order · timeline shows working days only (two 8-hour shifts, Monday to Friday)</span>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Rough value of the saved machine time</h2>
+    <p class="hint" style="margin:4px 0 8px">Back-of-envelope for discussion. It uses only the changeover hours saved, which is the most conservative piece, and assumes this two-week pattern repeats.</p>
+    <div class="filters">
+      <label class="hint" for="c-rate">Contribution per machine hour ($)</label><input type="number" id="c-rate" value="110" min="0" step="10" style="width:90px">
+      <label class="hint" for="c-real">Share realized (%)</label><input type="number" id="c-real" value="50" min="0" max="100" step="5" style="width:80px">
+    </div>
+    <div class="stats" id="calc"></div>
+  </div>
+</section>
+
+<section id="p-jobs" role="tabpanel" aria-labelledby="t-jobs" hidden>
+  <div class="card">
+    <div class="filters">
+      <label class="hint" for="f-job">Show</label>
+      <select id="f-job"><option value="all">All orders</option><option value="late-base">Late under today's rule</option><option value="late-opt">Late under optimized</option><option value="fixed">Late today, on time optimized</option></select>
+      <span class="hint" id="jobcount"></span>
+    </div>
+    <div class="tablewrap" id="jobs"></div>
+  </div>
+</section>
+
+
+<footer>Production Scheduling Beta · prepared by JD Elder · built with synthetic data to show the workflow. Numbers are illustrative and not a forecast for any real plant. Procurement and purchasing, the other manufacturing use case on the opportunity map, would be the natural second build. · <a href="../" style="color:inherit">Part of Linden AI &amp; Data Tools</a></footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DAY=960; // working minutes per day: two 8-hour shifts
+const MACH=["Machine 1 · CNC Lathe","Machine 2 · CNC Lathe","Machine 3 · Machining Ctr","Machine 4 · Multi-axis Mill"];
+const FAM=["A","B","C","D","E"], FAMN={A:"Shafts",B:"Housings",C:"Brackets",D:"Fittings",E:"Manifolds"};
+const ELIG={A:[0,1,3],B:[0,1],C:[0,1,2],D:[1,2,3],E:[2,3]};
+const PER={A:1.1,B:1.6,C:0.9,D:1.3,E:2.0}; // run minutes per unit
+const setup=(a,b)=>a==null?30:(a===b?15:45+40*Math.abs(FAM.indexOf(a)-FAM.indexOf(b)));
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeJobs(scale,rush){
+  const r=rng(7), jobs=[];
+  for(let i=0;i<46;i++){
+    const fam=FAM[Math.floor(r()*5)], qty=Math.round((60+r()*740)/10)*10;
+    let run=Math.round(Math.min(1300,Math.max(220,qty*PER[fam]))*scale/5)*5;
+    jobs.push({id:"J"+String(i+1).padStart(2,"0"),cust:"Customer "+String(1+Math.floor(r()*12)).padStart(2,"0"),fam,qty,run,due:(2+Math.floor(r()*7))*DAY,rush:false});
+  }
+  if(rush){
+    const r2=rng(21);
+    for(let k=0;k<3;k++){
+      const fam=FAM[Math.floor(r2()*5)], qty=Math.round((80+r2()*220)/10)*10;
+      jobs.push({id:"R"+(k+1),cust:"Customer "+String(1+Math.floor(r2()*12)).padStart(2,"0"),fam,qty,run:Math.round(qty*PER[fam]*scale/5)*5,due:(3+k)*DAY,rush:true});
+    }
+  }
+  jobs.forEach((j,i)=>j.seq=i);
+  return jobs;
+}
+function place(mi,free,su,run,down){
+  let s=free;
+  if(down&&down.m===mi&&s<down.e&&s+su+run>down.s) s=Math.max(s,down.e);
+  return {s,rs:s+su,e:s+su+run};
+}
+function runSchedule(jobs,mode,alpha,down){
+  const M=MACH.map(()=>({free:0,last:null,ops:[]}));
+  const out={};
+  const commit=(j,mi,p,su)=>{M[mi].ops.push({j,s:p.s,rs:p.rs,e:p.e,su});M[mi].free=p.e;M[mi].last=j.fam;out[j.id]={m:mi,s:p.s,rs:p.rs,e:p.e,su,late:Math.max(0,p.e-j.due)}};
+  if(mode==="base"){
+    const order=jobs.slice().sort((a,b)=>(b.rush-a.rush)||(a.due-b.due)||(a.seq-b.seq));
+    order.forEach(j=>{
+      let best=null;
+      ELIG[j.fam].forEach(mi=>{const su=setup(M[mi].last,j.fam),p=place(mi,M[mi].free,su,j.run,down);if(!best||p.e<best.p.e)best={mi,p,su}});
+      commit(j,best.mi,best.p,best.su);
+    });
+  } else {
+    const left=new Set(jobs);
+    while(left.size){
+      let mSel=-1,tSel=1e12;
+      M.forEach((m,mi)=>{if([...left].some(j=>ELIG[j.fam].includes(mi))&&m.free<tSel){tSel=m.free;mSel=mi}});
+      let best=null;
+      left.forEach(j=>{
+        if(!ELIG[j.fam].includes(mSel))return;
+        const su=setup(M[mSel].last,j.fam),p=place(mSel,M[mSel].free,su,j.run,down);
+        const slack=j.due-p.e, score=slack+alpha*su*(DAY/60)*(slack<DAY?0.3:1)-(j.rush?3*DAY:0);
+        if(!best||score<best.score)best={j,p,su,score};
+      });
+      commit(best.j,mSel,best.p,best.su);left.delete(best.j);
+    }
+  }
+  const all=Object.values(out);
+  const late=jobs.filter(j=>out[j.id].late>0);
+  return {M,out,late:late.length,tard:all.reduce((a,x)=>a+x.late,0)/60,chg:all.reduce((a,x)=>a+x.su,0)/60,span:Math.max(...all.map(x=>x.e)),n:jobs.length};
+}
+let STATE={down:false,rush:false,dem:false,alpha:4},JOBS,B,O;
+function solve(){
+  JOBS=makeJobs(STATE.dem?1.15:1,STATE.rush);
+  const down=STATE.down?{m:1,s:2*DAY,e:4*DAY}:null;
+  B=runSchedule(JOBS,"base",0,down);
+  const W=STATE.alpha, cost=S=>W*(S.tard+S.late)+S.chg;
+  O=B;B.pick="today's rule";
+  for(let a=0;a<=4;a+=0.5){const S=runSchedule(JOBS,"opt",a,down);S.pick="changeover weight "+a;if(cost(S)<cost(O)-1e-9)O=S}
+  B.down=O.down=down;
+  if(O===B){O=Object.assign({},B)}
+}
+const hh=m=>(m/60).toFixed(m%60?1:0);
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+const DN=["Mon","Tue","Wed","Thu","Fri"];
+function fmt(t){const d=Math.floor(t/DAY),m=t%DAY,clock=360+m,H=Math.floor(clock/60),M=clock%60;return "Wk"+(Math.floor(d/5)+1)+" "+DN[d%5]+" "+String(H).padStart(2,"0")+":"+String(M).padStart(2,"0")}
+function kpis(){
+  const n=JOBS.length;
+  const items=[
+    ["Orders on time",(n-B.late)+" of "+n,(n-O.late)+" of "+n,(n-O.late)-(n-B.late),"orders",true],
+    ["Total lateness",hh(B.tard*60)+" h",hh(O.tard*60)+" h",O.tard-B.tard,"h",false],
+    ["Changeover time",B.chg.toFixed(1)+" h",O.chg.toFixed(1)+" h",O.chg-B.chg,"h",false],
+    ["Plan finishes",fmt(B.span).replace(/ \d\d:\d\d$/,""),fmt(O.span).replace(/ \d\d:\d\d$/,""),(O.span-B.span)/DAY,"days",false]
+  ];
+  $("#kpis").innerHTML=items.map(k=>{const good=k[5]?k[3]>0:k[3]<0, zero=Math.abs(k[3])<0.05;
+    return `<div class="kpi"><div class="l">${k[0]}</div><div class="v"><b class="num">${k[2]}</b><s>was ${k[1]}</s></div><div class="d ${zero?"":good?"good":"bad"}">${zero?"No change":(good?"▼ ":"▲ ").replace(good&&k[5]?"▼ ":"","")+(k[3]>0?"+":"")+(k[4]==="h"||k[4]==="days"?k[3].toFixed(1):k[3])+" "+k[4]}</div></div>`}).join("");
+}
+function gantt(el,S,tmax){
+  const W=1100,lw=150,rh=34,top=22,H=top+MACH.length*rh+6,x=t=>lw+(t/tmax)*(W-lw-8);
+  let g="";
+  const days=Math.ceil(tmax/DAY);
+  for(let d=0;d<=days;d++){g+=`<line x1="${x(d*DAY)}" x2="${x(d*DAY)}" y1="${top-4}" y2="${H-4}" stroke="${d%5===0?"var(--line2)":"var(--line)"}"/>`;
+    if(d<days)g+=`<text x="${x(d*DAY)+4}" y="12" font-size="10.5" fill="var(--axis)">${DN[d%5]}${d%5===0?" · wk"+(d/5+1):""}</text>`}
+  MACH.forEach((m,mi)=>{const y=top+mi*rh;g+=`<text x="${lw-8}" y="${y+rh/2+4}" text-anchor="end" font-size="11.5" fill="var(--ink2)">${m}</text><line x1="${lw}" x2="${W-8}" y1="${y+rh}" y2="${y+rh}" stroke="var(--line)"/>`});
+  if(S.down){const y=top+S.down.m*rh+3;g+=`<rect x="${x(S.down.s)}" y="${y}" width="${x(S.down.e)-x(S.down.s)}" height="${rh-8}" fill="url(#hd)" rx="2"/><text x="${x(S.down.s)+6}" y="${y+rh/2}" font-size="10.5" fill="var(--ink2)">down</text>`}
+  let bars="";
+  S.M.forEach((m,mi)=>{const y=top+mi*rh+5,h=rh-12;m.ops.forEach(o=>{
+    const late=S.out[o.j.id].late>0, w=x(o.e)-x(o.rs);
+    if(o.su>0)bars+=`<rect x="${x(o.s)}" y="${y}" width="${Math.max(1,x(o.rs)-x(o.s))}" height="${h}" fill="url(#hc)" stroke="var(--line2)" stroke-width=".5"/>`;
+    bars+=`<rect class="bar" data-j="${o.j.id}" x="${x(o.rs)}" y="${y}" width="${Math.max(1,w)}" height="${h}" rx="3" fill="${late?"var(--s2)":"var(--s1)"}" stroke="var(--surface)" stroke-width="1"/>`;
+    const lab=o.j.id+(o.j.rush?"·R":"")+(late?" ▲":"");
+    if(w>lab.length*6.4+6)bars+=`<text x="${x(o.rs)+5}" y="${y+h/2+4}" font-size="10.5" fill="${late?"var(--s2ink)":"var(--s1ink)"}" pointer-events="none">${esc(lab)}</text>`;
+  })});
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gantt chart of the schedule across four machines"><defs><pattern id="hc" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--surface)"/><rect width="3" height="6" fill="var(--chg)"/></pattern><pattern id="hd" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="var(--surface)"/><rect width="3" height="6" fill="var(--down)"/></pattern></defs>${g}${bars}</svg><div class="tip" hidden></div>`;
+  const tip=el.querySelector(".tip");
+  el.querySelectorAll(".bar").forEach(b=>{
+    const j=JOBS.find(z=>z.id===b.dataset.j),o=S.out[j.id];
+    b.addEventListener("pointermove",ev=>{
+      tip.hidden=false;tip.textContent="";
+      const t=document.createElement("div");t.className="t";t.textContent=j.id+" · "+j.cust+(j.rush?" · rush":"");tip.appendChild(t);
+      [["Product",FAMN[j.fam]+" (family "+j.fam+"), "+j.qty+" units"],["Machine",MACH[o.m]],["Changeover before",o.su+" min"],["Starts",fmt(o.rs)],["Ends",fmt(o.e)],["Due",fmt(j.due)],["Status",o.late>0?"Late by "+hh(o.late)+" h":"On time"]].forEach(a=>{const r=document.createElement("div");r.className="r";const k=document.createElement("span");k.textContent=a[0];const v=document.createElement("b");v.style.fontWeight="500";v.textContent=a[1];r.appendChild(k);r.appendChild(v);tip.appendChild(r)});
+      const box=el.getBoundingClientRect();tip.style.left=Math.min(Math.max(ev.clientX-box.left+12,0),box.width-230)+"px";tip.style.top=Math.min(ev.clientY-box.top+14,box.height-10)+"px";
+    });
+    b.addEventListener("pointerleave",()=>tip.hidden=true);
+  });
+}
+function calc(){
+  const rate=+$("#c-rate").value||0,real=Math.min(100,Math.max(0,+$("#c-real").value||0))/100;
+  const saved=Math.max(0,B.chg-O.chg),yr=saved*26;
+  $("#calc").innerHTML=`<div class="stat"><div class="l">Changeover hours saved, two weeks</div><div class="v num">${saved.toFixed(1)} h</div></div>
+   <div class="stat"><div class="l">Per year at this pattern (×26)</div><div class="v num">${Math.round(yr).toLocaleString("en-US")} h</div></div>
+   <div class="stat" style="border-left-color:var(--s1)"><div class="l">Value after the realization haircut</div><div class="v num">${money(yr*rate*real)}</div></div>`;
+}
+function jobs(){
+  const f=$("#f-job").value;
+  let rows=JOBS.slice().sort((a,b)=>O.out[a.id].s-O.out[b.id].s);
+  rows=rows.filter(j=>f==="all"||(f==="late-base"&&B.out[j.id].late>0)||(f==="late-opt"&&O.out[j.id].late>0)||(f==="fixed"&&B.out[j.id].late>0&&O.out[j.id].late===0));
+  $("#jobcount").textContent=rows.length+" of "+JOBS.length+" orders";
+  const st=x=>x.late>0?`<span class="pill late">▲ ${hh(x.late)} h late</span>`:`<span class="pill ok">On time</span>`;
+  $("#jobs").innerHTML=`<table><thead><tr><th>Order</th><th>Product</th><th class="r">Units</th><th class="r">Run h</th><th>Due</th><th>Today's rule: machine</th><th>Result</th><th>Optimized: machine</th><th>Result</th></tr></thead><tbody>${rows.map(j=>`<tr><td class="num">${j.id}${j.rush?" · rush":""}</td><td>${FAMN[j.fam]} <span class="hint">(${j.fam})</span></td><td class="r num">${j.qty}</td><td class="r num">${hh(j.run)}</td><td class="num">${fmt(j.due).replace(/ \d\d:\d\d$/,"")}</td><td>M${B.out[j.id].m+1}</td><td>${st(B.out[j.id])}</td><td>M${O.out[j.id].m+1}</td><td>${st(O.out[j.id])}</td></tr>`).join("")}</tbody></table>`;
+}
+function render(){
+  solve();
+  const tmax=Math.max(10*DAY,Math.ceil(Math.max(B.span,O.span)/DAY)*DAY);
+  $("#pick").textContent="Same machines, same orders, same time scale · plan chosen: "+O.pick;
+  const nt=$("#note");
+  if(O.pick==="today's rule"){nt.hidden=false;nt.textContent="No weighting beat today's rule here. With this much work the plant is capacity-bound, so sequencing cannot fix it; the options are added capacity, overtime or renegotiated due dates.";}
+  else if(O.late>B.late){nt.hidden=false;nt.textContent="The optimizer accepts more late orders here in exchange for less total lateness and fewer changeover hours. Raise the cost of a late hour to protect due dates.";}
+  else nt.hidden=true;
+  kpis();gantt($("#g-base"),B,tmax);gantt($("#g-opt"),O,tmax);calc();jobs();
+  window.__m={base:{late:B.late,tard:B.tard,chg:B.chg,span:B.span},opt:{late:O.late,tard:O.tard,chg:O.chg,span:O.span}};
+}
+$("#s-down").addEventListener("change",e=>{STATE.down=e.target.checked;render()});
+$("#s-rush").addEventListener("change",e=>{STATE.rush=e.target.checked;render()});
+$("#s-dem").addEventListener("change",e=>{STATE.dem=e.target.checked;render()});
+$("#alpha").addEventListener("input",e=>{STATE.alpha=+e.target.value;$("#alpha-v").textContent=STATE.alpha;render()});
+$("#reset").addEventListener("click",()=>{STATE={down:false,rush:false,dem:false,alpha:4};["s-down","s-rush","s-dem"].forEach(i=>$("#"+i).checked=false);$("#alpha").value=4;$("#alpha-v").textContent="4";render()});
+["c-rate","c-real"].forEach(i=>$("#"+i).addEventListener("input",calc));
+$("#f-job").addEventListener("change",jobs);
+const TABS=["plan","jobs"];
+function showTab(n){TABS.forEach(t=>{$("#p-"+t).hidden=t!==n;$("#t-"+t).setAttribute("aria-selected",t===n)})}
+TABS.forEach(t=>$("#t-"+t).addEventListener("click",()=>showTab(t)));
+render();
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,467 @@
+<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Linden - Sourcing Watchlist</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Albert+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a sourcing radar. A dark plum rail holds the views, filters and the headline counts; the main pane switches
+   between a ranked watchlist with a "why now" panel, a hold map, a sponsor table and the scoring rules. */
+:root{
+  --bg:#f2f0f4; --surface:#fbfafc; --raised:#fff; --ink:#221a2e; --ink2:#4f4660; --muted:#675e75;
+  --line:#e2dde8; --line2:#c6bed2; --accent:#c2410c; --accent-ink:#fff; --accent-soft:#fdebe1;
+  --rail:#2a1f3d; --rail-ink:#f4effa; --rail-ink2:#c9bedb; --rail-line:#41345a; --rail-on:#f08a4b;
+  --ps:#3552d4; --ph:#a55209; --mp:#0f766e;
+  --good:#11703a; --good-bg:#e1f3e8; --warn:#7d4a00; --warn-bg:#fcefd2; --crit:#b42318; --crit-bg:#fde6e3;
+  --f-head:"Bricolage Grotesque",system-ui,sans-serif; --f-body:"Albert Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#110d17; --surface:#1a1522; --raised:#221c2c; --ink:#f1ecf7; --ink2:#c8bfd6; --muted:#a297b2;
+  --line:#2d2539; --line2:#43384f; --accent:#f08a4b; --accent-ink:#1f0f04; --accent-soft:#3a2216;
+  --rail:#1c1528; --rail-ink:#f1ecf7; --rail-ink2:#b9add0; --rail-line:#342a46; --rail-on:#f08a4b;
+  --ps:#8ea2ff; --ph:#f2a85c; --mp:#4fd1bf;
+  --good:#5fd38b; --good-bg:#12301e; --warn:#f0bd55; --warn-bg:#33270c; --crit:#f38b80; --crit-bg:#3a1714; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#110d17; --surface:#1a1522; --raised:#221c2c; --ink:#f1ecf7; --ink2:#c8bfd6; --muted:#a297b2;
+  --line:#2d2539; --line2:#43384f; --accent:#f08a4b; --accent-ink:#1f0f04; --accent-soft:#3a2216;
+  --rail:#1c1528; --rail-ink:#f1ecf7; --rail-ink2:#b9add0; --rail-line:#342a46; --rail-on:#f08a4b;
+  --ps:#8ea2ff; --ph:#f2a85c; --mp:#4fd1bf;
+  --good:#5fd38b; --good-bg:#12301e; --warn:#f0bd55; --warn-bg:#33270c; --crit:#f38b80; --crit-bg:#3a1714; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);margin:0;padding-block:16px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance}
+h1{font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1.05}
+h2{font-size:19px;font-weight:700;letter-spacing:-.01em} h3{font-size:14px;font-weight:700}
+button,select,input{font:inherit;color:inherit}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.app{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:268px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:960px){.app{grid-template-columns:minmax(0,1fr)}}
+/* rail */
+.rail{background:var(--rail);color:var(--rail-ink);border-radius:14px;padding:18px 16px;display:grid;gap:18px;position:sticky;top:12px}
+@media (max-width:960px){.rail{position:static}}
+.rail .eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--rail-on)}
+.rail h1{color:var(--rail-ink);margin-top:4px}
+.rail p{margin:6px 0 0;color:var(--rail-ink2);font-size:13px}
+.rail .lbl{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--rail-ink2);margin-bottom:6px}
+.views{display:grid;gap:2px}
+.views button{display:flex;justify-content:space-between;align-items:center;background:none;border:0;border-radius:8px;padding:8px 10px;text-align:left;color:var(--rail-ink2);cursor:pointer;font-weight:600}
+.views button:hover{background:var(--rail-line);color:var(--rail-ink)}
+.views button[aria-current="page"]{background:var(--rail-ink);color:var(--rail)}
+.views .k{font-family:var(--f-mono);font-size:11px;opacity:.8}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rail-line);background:none;color:var(--rail-ink2);border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed="true"]{background:var(--rail-ink);color:var(--rail);border-color:var(--rail-ink)}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.rail select,.rail input[type=range]{width:100%}
+.rail select{background:var(--rail-line);border:1px solid var(--rail-line);border-radius:8px;padding:6px 8px;color:var(--rail-ink)}
+.rail input[type=range]{accent-color:var(--rail-on)}
+.tog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--rail-ink2);cursor:pointer}
+.tog input{accent-color:var(--rail-on);width:16px;height:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--rail-line);padding-top:14px}
+.stats div{display:grid}
+.stats b{font-family:var(--f-head);font-size:24px;font-weight:800;line-height:1.1}
+.stats span{font-size:11.5px;color:var(--rail-ink2)}
+.rail .syn{font-size:11.5px;color:var(--rail-ink2);border-top:1px solid var(--rail-line);padding-top:12px}
+/* main */
+main{min-width:0;display:grid;gap:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between}
+.bar p{margin:2px 0 0;color:var(--ink2);max-width:80ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.split{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:1180px){.split{grid-template-columns:minmax(0,1fr)}}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap}
+th button{background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th button[aria-pressed="true"]{color:var(--accent)}
+td{padding:9px 6px;}
+.co{min-width:150px} td.co b{line-height:1.3}
+td{border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right}
+tbody tr.pick{cursor:pointer}
+tbody tr.pick:hover{background:var(--accent-soft)}
+tbody tr[aria-selected="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.co b{display:block;font-weight:700}
+.co small{color:var(--muted);font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.meter{display:grid;grid-template-columns:24px 40px;gap:6px;align-items:center;justify-content:end}
+.meter i{display:block;height:6px;border-radius:3px;background:var(--line)}
+.meter i u{display:block;height:6px;border-radius:3px;background:var(--accent);text-decoration:none}
+.meter.fit i u{background:var(--ink2)}
+.star{background:none;border:1px solid var(--line2);border-radius:8px;width:30px;height:30px;cursor:pointer;color:var(--muted);font-size:15px;line-height:1}
+.star[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.empty{padding:24px 8px;color:var(--muted)}
+/* detail */
+.detail{position:sticky;top:12px;display:grid;gap:14px}
+@media (max-width:1180px){.detail{position:static}}
+.dhead .sub{color:var(--ink2);font-size:13px;margin-top:2px}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--raised)}
+.score span{font-size:12px;color:var(--muted)}
+.score b{display:block;font-family:var(--f-head);font-size:30px;font-weight:800;line-height:1.05}
+.score.l b{color:var(--accent)}
+.why{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.why li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;font-size:13px;align-items:baseline}
+.why .pts{font-family:var(--f-mono);font-size:11.5px;color:var(--accent);text-align:right}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.next{background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.next .lbl2{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-good{background:var(--good-bg);color:var(--good)} .p-warn{background:var(--warn-bg);color:var(--warn)} .p-crit{background:var(--crit-bg);color:var(--crit)} .p-off{background:var(--line);color:var(--ink2)}
+.btn{background:var(--raised);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:13px}
+.btn:hover{border-color:var(--ink2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{font-size:12px;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted)}
+/* map */
+.mapwrap{overflow-x:auto}
+svg.map{display:block;width:100%;min-width:560px;height:auto}
+svg.map text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+svg.map .grid{stroke:var(--line)}
+svg.map .ref{stroke:var(--line2);stroke-dasharray:4 4}
+svg.map .zone{fill:var(--accent-soft)}
+svg.map .pt{cursor:pointer;stroke:var(--surface);stroke-width:1.5}
+svg.map .pt.sel{stroke:var(--ink);stroke-width:2.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2);margin-top:8px}
+/* scoring */
+.calc{display:grid;gap:10px}
+.calc .row{display:grid;grid-template-columns:minmax(0,1fr) 160px 44px;gap:10px;align-items:center;font-size:13px}
+.calc input[type=range]{width:100%;accent-color:var(--accent)}
+.calc input[type=number]{width:100%;border:1px solid var(--line2);border-radius:8px;padding:5px 8px;background:var(--raised)}
+@media (max-width:560px){.calc .row{grid-template-columns:minmax(0,1fr) 110px 40px}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.guard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.guard div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--raised)}
+.guard p{margin:4px 0 0;color:var(--ink2);font-size:13px}
+section[hidden],.crm-form[hidden]{display:none!important}
+.crm-on{display:grid;gap:6px;border:1px dashed var(--line2);border-radius:12px;padding:10px 12px}
+.crm-on .btn{justify-self:start}
+.crm-form{display:grid;gap:10px;border:1px solid var(--accent);border-radius:12px;padding:12px;background:var(--raised)}
+.crm-form .lbl2{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.crm-form .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px 12px}
+.crm-form label{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+.crm-form select,.crm-form input,.crm-form textarea{border:1px solid var(--line2);border-radius:8px;padding:6px 8px;background:var(--surface);color:var(--ink);font-size:13px;width:100%}
+.crm-form textarea{resize:vertical;line-height:1.45}
+.crm-tag{font-family:var(--f-mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--good);background:var(--good-bg);border-radius:4px;padding:0 5px;margin-left:4px}
+.btn[disabled]{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+footer{color:var(--muted);font-size:12px;max-width:100ch}
+@media (prefers-reduced-motion:no-preference){tbody tr.pick{transition:background .12s}}
+.mob{display:none}
+@media (max-width:640px){#v-list th:nth-child(2),#v-list td:nth-child(2){display:none}.mob{display:block}.co{min-width:0}}
+</style>
+
+<div class="app">
+  <aside class="rail" aria-label="Views and filters">
+    <div>
+      <div class="eyebrow">Beta · deal sourcing</div>
+      <h1>Sourcing Watchlist</h1>
+      <p>Sponsor-backed healthcare companies, ranked by how likely they are to trade soon and how well they fit, with who at the firm knows them.</p>
+    </div>
+    <nav class="views" aria-label="Views" id="views"></nav>
+    <div><div class="lbl">Sector</div><div class="chips" id="secChips" role="group" aria-label="Sector"></div></div>
+    <div><div class="lbl"><label for="minL">Likely to trade, at least <span id="minLv" class="num"></span></label></div><input type="range" id="minL" min="0" max="80" step="5" value="0"></div>
+    <div><div class="lbl"><label for="spSel">Sponsor</label></div><select id="spSel"></select></div>
+    <div style="display:grid;gap:8px">
+      <label class="tog"><input type="checkbox" id="fitOnly"> Strong fit only (60+)</label>
+      <label class="tog"><input type="checkbox" id="shortOnly"> Shortlist only</label>
+      <label class="tog"><input type="checkbox" id="notCrm"> Not in the CRM yet</label>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="syn">Synthetic data. Companies, sponsors, signals and relationships are invented; any resemblance to a real company is coincidental. As of <span id="asof">Oct 30, 2026</span>.</div>
+  </aside>
+
+  <main>
+    <section id="v-list" aria-labelledby="h-list">
+      <div class="bar"><div><h2 id="h-list">Watchlist</h2><p>Ranked by priority: likelihood of a sale or recap in the next 12 to 18 months, times fit. Click a company for the reasons.</p></div><div class="actions"><span class="hint" id="count"></span><button class="btn" type="button" id="bulkBtn"></button></div></div>
+      <div class="panel crm-form" id="bulk" hidden style="margin-top:12px"></div>
+      <div class="split" style="margin-top:12px">
+        <div class="panel">
+          <div class="tablewrap"><table>
+            <thead><tr><th>Company</th><th>Sponsor · held</th><th class="r"><button type="button" data-sort="L">Likely</button></th><th class="r"><button type="button" data-sort="F">Fit</button></th><th class="r"><button type="button" data-sort="P">Priority</button></th><th><span class="sr" style="position:absolute;left:-9999px">Shortlist</span></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table></div>
+        </div>
+        <div class="panel detail" id="detail" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="v-map" aria-labelledby="h-map" hidden>
+      <div class="bar"><div><h2 id="h-map">Hold map</h2><p>Years held against the age of the owning fund. Companies in the shaded corner are past their sector's typical hold and sit in a fund that is running out of time. Dot size is EBITDA.</p></div></div>
+      <div class="split" style="margin-top:12px">
+        <div class="panel"><div class="mapwrap" id="map"></div><div class="legend" id="legend"></div></div>
+        <div class="panel detail" id="detail2" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="v-sp" aria-labelledby="h-sp" hidden>
+      <div class="bar"><div><h2 id="h-sp">Sponsors</h2><p>Where pressure to sell sits by owner. A sponsor raising its next fund needs to show cash returned; an old fund has to sell, recap or move companies into a continuation vehicle. Click a sponsor to filter the watchlist.</p></div></div>
+      <div class="panel" style="margin-top:12px"><div class="tablewrap"><table>
+        <thead><tr><th>Sponsor</th><th>Fund</th><th class="r">Fund age</th><th>Raising</th><th class="r">On list</th><th class="r">Past sector norm</th><th class="r">Avg likely</th><th>Relationship</th></tr></thead>
+        <tbody id="sprows"></tbody>
+      </table></div></div>
+    </section>
+
+    <section id="v-how" aria-labelledby="h-how" hidden>
+      <div class="bar"><div><h2 id="h-how">How it scores</h2><p>Change the weights or the size range and every ranking updates.</p></div></div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="panel calc"><h3>Likely to trade: signal weights</h3><div id="wrows"></div><div class="hint">Weights are rescaled to 100. Each signal scores 0 to 100 before weighting; see the right-hand panel.</div><div class="actions"><button class="btn" type="button" id="resetW">Reset weights</button><button class="btn" type="button" id="resetDemo">Clear shortlist and CRM sends</button><span class="status" id="rstat"></span></div></div>
+        <div class="panel calc"><h3>How each signal scores</h3>
+          <dl class="kv">
+            <dt>Hold vs norm</dt><dd>0 at three years under the sector's typical hold, 100 at three years over.</dd>
+            <dt>Fund age</dt><dd>0 at year 6 of the owning fund, 100 at year 12 or later.</dd>
+            <dt>Sponsor raising</dt><dd>100 if the sponsor is marketing a new fund, else 0.</dd>
+            <dt>Debt maturity</dt><dd>100 within 12 months, 60 within 24, 25 within 36.</dd>
+            <dt>Exit-prep signals</dt><dd>30 per signal (new CFO, banker, slower add-ons, CEO change, recap, sell-side QoE, continuation vehicle), capped at 100.</dd>
+          </dl>
+          <h3 style="margin-top:6px">Fit</h3>
+          <div class="row"><label for="ebMin">EBITDA floor ($M)</label><input type="number" id="ebMin" min="0" max="200" step="1"><span></span></div>
+          <div class="row"><label for="ebMax">EBITDA ceiling ($M)</label><input type="number" id="ebMax" min="0" max="400" step="1"><span></span></div>
+          <div class="hint">Fit = 40% sector focus (core subsectors score higher), 40% size in range (falling off outside it), 20% a link to a current platform (an add-on or an adjacent thesis).</div>
+        </div>
+        <div class="panel"><h3>Typical hold by sector</h3>
+          <div class="tablewrap"><table style="margin-top:6px"><thead><tr><th>Sector</th><th class="r">Median hold</th><th>Basis</th></tr></thead><tbody id="norms"></tbody></table></div>
+          <p class="hint" style="margin:8px 0 0">Provider services uses PE Info's 2026 year-to-date median for healthcare services exits. PE Info doesn't break out pharma services or medical products; their figures use the closest categories it does report (business and professional services, and industrials and manufacturing) as proxies to replace with healthcare-specific data.</p>
+        </div>
+        <div class="panel"><h3>Guardrails</h3>
+          <div class="guard" style="margin-top:8px">
+            <div><h3>A prompt for a call, not a prediction</h3><p>Scores rank who to call first. They don't claim a sale is coming.</p></div>
+            <div><h3>Signals are checked</h3><p>Banker, CFO and fundraising signals come from licensed data and press, and a person confirms each one before it counts.</p></div>
+            <div><h3>The relationship owner leads</h3><p>No outreach goes out without the person who knows the CEO or sponsor.</p></div>
+            <div><h3>CRM writes are confirmed</h3><p>Nothing reaches the CRM until a person confirms the list, owner and note. Existing records are matched first, so a send updates rather than duplicates.</p></div>
+            <div><h3>Real data is licensed</h3><p>In real use, ownership, fund and debt data come from the firm's existing sources (PitchBook, Grata, PE Info or similar) and the CRM.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>Sourcing Watchlist Beta · prepared by JD Elder · synthetic data to show the workflow. Shortlist and CRM choices are saved only in your browser; CRM sends are simulated here and in real use would write to the firm's CRM. · <a href="../" style="color:inherit">Part of Linden AI &amp; Data Tools</a></footer>
+  </main>
+</div>
+
+<script>
+const CO=[{"id":1,"n":"Harlow Orthopedic Partners","sec":"ps","sub":"Physician practice management","st":"TX","eb":38,"sp":"Talus Capital Partners","acq":"2018-04","debt":"2027-05","sig":["cfo","addon"],"imp":true,"rel":{"o":"A. Rivera","w":"CEO","s":79},"note":"Orthopedic MSO across 60 physicians; ancillary imaging and ASC revenue."},{"id":2,"n":"Pellston Behavioral","sec":"ps","sub":"Behavioral health","st":"TN","eb":29,"sp":"Cirque Equity","acq":"2017-10","debt":"2027-02","sig":["bank"],"imp":true,"rel":{"o":"K. Chen","w":"CEO","s":71},"note":"Residential and outpatient addiction treatment in four states."},{"id":3,"n":"Quarry Dermatology Group","sec":"ps","sub":"Dermatology","st":"FL","eb":24,"sp":"Moraine Partners","acq":"2019-06","debt":"2027-09","sig":["ceo"],"imp":true,"rel":{"o":"S. Patel","w":"Sponsor","s":52},"note":"About 90 clinics; Mohs surgery and pathology in-house."},{"id":4,"n":"Brenner Home Health","sec":"ps","sub":"Home health","st":"OH","eb":21,"sp":"Esker Capital","acq":"2016-08","debt":"2026-12","sig":["recap","cv"],"imp":false,"rel":{"o":"T. Brooks","w":"CEO","s":64},"note":"Medicare home health; strong star ratings; recap in 2023."},{"id":5,"n":"Ostrom Hospice","sec":"ps","sub":"Hospice","st":"AZ","eb":17,"sp":"Talus Capital Partners","acq":"2020-02","debt":"2028-01","sig":["addon"],"imp":true,"rel":null,"note":"Founder-led until 2020; census up 35% since close."},{"id":6,"n":"Linnet Dental Partners","sec":"ps","sub":"Dental support","st":"GA","eb":33,"sp":"Drumlin Equity","acq":"2019-01","debt":"2027-07","sig":["cfo"],"imp":false,"rel":{"o":"M. Okafor","w":"CFO","s":47},"note":"Roughly 120 offices; specialty mix rising."},{"id":7,"n":"Corrie Surgical Centers","sec":"ps","sub":"Ambulatory surgery","st":"CO","eb":27,"sp":"Arete Partners","acq":"2021-05","debt":"2028-10","sig":[],"imp":true,"rel":{"o":"A. Rivera","w":"Sponsor","s":58},"note":"Joint ventures with physicians at 14 ASCs."},{"id":8,"n":"Waverton Infusion","sec":"ps","sub":"Home and ambulatory infusion","st":"NC","eb":19,"sp":"Cirque Equity","acq":"2018-03","debt":"2027-04","sig":["qoe"],"imp":true,"rel":{"o":"K. Chen","w":"Sponsor","s":44},"note":"Sell-side quality of earnings reportedly underway."},{"id":9,"n":"Fenwick Physical Therapy","sec":"ps","sub":"Physical therapy","st":"IL","eb":16,"sp":"Tarn Capital","acq":"2020-09","debt":"2029-02","sig":["addon"],"imp":false,"rel":null,"note":"Add-on pace slowed from ten clinics a year to two."},{"id":10,"n":"Ardley Renal Care","sec":"ps","sub":"Kidney care","st":"PA","eb":23,"sp":"Couloir Equity","acq":"2022-04","debt":"2029-05","sig":[],"imp":true,"rel":{"o":"T. Brooks","w":"COO","s":39},"note":"Value-based kidney care contracts with two Medicare Advantage plans."},{"id":11,"n":"Sumner Women's Health","sec":"ps","sub":"Women's health","st":"VA","eb":14,"sp":"Scarp Partners","acq":"2017-03","debt":"2026-11","sig":["bank","ceo"],"imp":true,"rel":{"o":"S. Patel","w":"CEO","s":68},"note":"OB-GYN and fertility practices; new CEO in May."},{"id":12,"n":"Kestle Pharmacy Services","sec":"ps","sub":"Pharmacy services","st":"MN","eb":31,"sp":"Esker Capital","acq":"2015-11","debt":"2027-01","sig":["cv"],"imp":true,"rel":{"o":"A. Rivera","w":"CEO","s":74},"note":"Long-term care pharmacy for 900 facilities."},{"id":13,"n":"Garrow Clinical Research","sec":"ph","sub":"Site network and CRO","st":"NC","eb":28,"sp":"Moraine Partners","acq":"2018-09","debt":"2027-08","sig":["cfo","bank"],"imp":true,"rel":{"o":"K. Chen","w":"CEO","s":76},"note":"Integrated research sites; oncology and CNS heavy."},{"id":14,"n":"Ellerton Biologics CDMO","sec":"ph","sub":"CDMO","st":"MA","eb":42,"sp":"Arete Partners","acq":"2019-11","debt":"2027-11","sig":["addon"],"imp":false,"rel":{"o":"T. Brooks","w":"Sponsor","s":55},"note":"Clinical-scale biologics manufacturing; two suites added in 2025."},{"id":15,"n":"Tolland Compliance Services","sec":"ph","sub":"Regulatory and IRB services","st":"MD","eb":26,"sp":"Talus Capital Partners","acq":"2017-07","debt":"2027-03","sig":["qoe","cfo"],"imp":true,"rel":{"o":"A. Rivera","w":"CEO","s":83},"note":"Ethics review and regulatory consulting for sponsors and sites."},{"id":16,"n":"Mercia Commercial Partners","sec":"ph","sub":"Commercialization services","st":"NJ","eb":22,"sp":"Drumlin Equity","acq":"2020-06","debt":"2028-06","sig":["ceo"],"imp":false,"rel":{"o":"M. Okafor","w":"CEO","s":50},"note":"Field sales and patient support programs for specialty brands."},{"id":17,"n":"Brightvale Specialty Distribution","sec":"ph","sub":"Specialty distribution","st":"OH","eb":35,"sp":"Scarp Partners","acq":"2016-02","debt":"2026-10","sig":["bank","recap"],"imp":true,"rel":{"o":"S. Patel","w":"Sponsor","s":61},"note":"Limited-distribution specialty drugs; 3PL for emerging biotech."},{"id":18,"n":"Ravel Lab Services","sec":"ph","sub":"Bioanalytical lab services","st":"WI","eb":15,"sp":"Kame Capital","acq":"2021-10","debt":"2029-03","sig":[],"imp":false,"rel":null,"note":"Small-molecule bioanalysis; capacity utilization at 70%."},{"id":19,"n":"Ashcombe Medical Writing","sec":"ph","sub":"Medical communications","st":"PA","eb":12,"sp":"Tarn Capital","acq":"2019-03","debt":"2027-12","sig":["addon"],"imp":false,"rel":{"o":"K. Chen","w":"CFO","s":36},"note":"Regulatory writing and publications; AI pressure on pricing."},{"id":20,"n":"Covenham Packaging Solutions","sec":"ph","sub":"Clinical supply and packaging","st":"IN","eb":24,"sp":"Esker Capital","acq":"2016-05","debt":"2027-06","sig":["cv","ceo"],"imp":true,"rel":{"o":"T. Brooks","w":"CEO","s":59},"note":"Clinical trial packaging and labeling; sponsor in fund year 12."},{"id":21,"n":"Holbrook Drug Development","sec":"ph","sub":"Preclinical CRO","st":"CA","eb":18,"sp":"Couloir Equity","acq":"2022-08","debt":"2029-08","sig":[],"imp":false,"rel":{"o":"A. Rivera","w":"Sponsor","s":33},"note":"Toxicology and pharmacology studies; long backlog."},{"id":22,"n":"Pembury Surgical Instruments","sec":"mp","sub":"Surgical instruments","st":"MN","eb":26,"sp":"Cirque Equity","acq":"2017-05","debt":"2027-05","sig":["bank","cfo"],"imp":true,"rel":{"o":"A. Rivera","w":"CEO","s":86},"note":"Reusable and single-use instruments sold through GPO contracts."},{"id":23,"n":"Larchmere Wound Care","sec":"mp","sub":"Wound care products","st":"GA","eb":21,"sp":"Moraine Partners","acq":"2020-03","debt":"2028-04","sig":["addon"],"imp":true,"rel":{"o":"S. Patel","w":"CEO","s":62},"note":"Advanced dressings and skin substitutes; reimbursement change ahead."},{"id":24,"n":"Tamsin Diagnostics","sec":"mp","sub":"Diagnostics consumables","st":"CA","eb":19,"sp":"Arete Partners","acq":"2019-08","debt":"2027-10","sig":["ceo"],"imp":false,"rel":{"o":"K. Chen","w":"Sponsor","s":45},"note":"Reagents for molecular testing labs; one customer at 18%."},{"id":25,"n":"Norland Orthobiologics","sec":"mp","sub":"Orthopedic products","st":"IN","eb":29,"sp":"Kame Capital","acq":"2021-06","debt":"2028-12","sig":["addon"],"imp":true,"rel":{"o":"T. Brooks","w":"CEO","s":51},"note":"Bone graft substitutes; FDA clearance on a new line in 2026."},{"id":26,"n":"Fallowfield Dental Products","sec":"mp","sub":"Dental products","st":"PA","eb":33,"sp":"Scarp Partners","acq":"2016-09","debt":"2027-02","sig":["recap","qoe"],"imp":true,"rel":{"o":"M. Okafor","w":"CFO","s":57},"note":"Consumables and small equipment sold through dental distributors."},{"id":27,"n":"Ottery Respiratory","sec":"mp","sub":"Respiratory devices","st":"OH","eb":17,"sp":"Tarn Capital","acq":"2019-12","debt":"2027-11","sig":["cfo"],"imp":false,"rel":null,"note":"Home respiratory equipment; competitive bidding exposure."},{"id":28,"n":"Sedgemoor Infection Prevention","sec":"mp","sub":"Infection prevention","st":"NC","eb":24,"sp":"Talus Capital Partners","acq":"2021-01","debt":"2028-09","sig":[],"imp":true,"rel":{"o":"A. Rivera","w":"CFO","s":48},"note":"Sterilization monitoring and disinfection products for hospitals."},{"id":29,"n":"Wyndale Patient Monitoring","sec":"mp","sub":"Patient monitoring","st":"MA","eb":14,"sp":"Esker Capital","acq":"2015-07","debt":"2026-12","sig":["cv","bank"],"imp":false,"rel":{"o":"S. Patel","w":"CEO","s":54},"note":"Wearable monitors for post-acute care; sponsor fund in year 12."},{"id":30,"n":"Kittering Vision Products","sec":"mp","sub":"Ophthalmic products","st":"TX","eb":20,"sp":"Drumlin Equity","acq":"2020-11","debt":"2028-05","sig":["ceo"],"imp":true,"rel":{"o":"K. Chen","w":"CEO","s":66},"note":"Surgical consumables for cataract and retina procedures."},{"id":31,"n":"Ashdown Behavioral Autism","sec":"ps","sub":"ABA therapy","st":"NJ","eb":11,"sp":"Esker Capital","acq":"2016-10","debt":"2026-11","sig":["bank"],"imp":true,"rel":null,"note":"Small platform; sponsor reported a sale process to its LPs."},{"id":32,"n":"Ridley Anesthesia Partners","sec":"ps","sub":"Anesthesia services","st":"TX","eb":20,"sp":"Kame Capital","acq":"2023-02","debt":"2029-06","sig":[],"imp":false,"rel":{"o":"T. Brooks","w":"CFO","s":32},"note":"Anesthesia staffing for ASCs and hospitals; No Surprises Act exposure."},{"id":33,"n":"Wexcombe Urgent Care","sec":"ps","sub":"Urgent care","st":"FL","eb":18,"sp":"Couloir Equity","acq":"2022-11","debt":"2029-07","sig":[],"imp":false,"rel":{"o":"M. Okafor","w":"COO","s":41},"note":"Occupational health contracts growing faster than walk-ins."},{"id":34,"n":"Gatesby Lab Equipment","sec":"mp","sub":"Lab products","st":"WI","eb":22,"sp":"Cirque Equity","acq":"2018-06","debt":"2027-03","sig":["addon","qoe"],"imp":false,"rel":{"o":"A. Rivera","w":"CEO","s":70},"note":"Benchtop equipment and consumables for research labs."},{"id":35,"n":"Pennard Specialty Rx","sec":"ps","sub":"Specialty pharmacy","st":"AZ","eb":25,"sp":"Moraine Partners","acq":"2018-01","debt":"2027-01","sig":["cfo"],"imp":true,"rel":{"o":"S. Patel","w":"CEO","s":73},"note":"Oncology and rare disease specialty pharmacy; payer access contracts."},{"id":36,"n":"Halcombe Medical Billing","sec":"ps","sub":"Revenue cycle services","st":"IN","eb":16,"sp":"Arete Partners","acq":"2023-06","debt":"2029-09","sig":[],"imp":false,"rel":{"o":"K. Chen","w":"CFO","s":34},"note":"Physician billing for radiology and anesthesia groups."}];
+const SPONSORS=[{"n":"Talus Capital Partners","v":2017,"f":"Fund IV","rs":true},{"n":"Cirque Equity","v":2016,"f":"Fund III","rs":false},{"n":"Moraine Partners","v":2018,"f":"Fund V","rs":true},{"n":"Esker Capital","v":2014,"f":"Fund III","rs":false},{"n":"Drumlin Equity","v":2019,"f":"Fund II","rs":false},{"n":"Arete Partners","v":2019,"f":"Fund IV","rs":true},{"n":"Tarn Capital","v":2018,"f":"Fund II","rs":false},{"n":"Couloir Equity","v":2021,"f":"Fund I","rs":false},{"n":"Scarp Partners","v":2015,"f":"Fund III","rs":true},{"n":"Kame Capital","v":2021,"f":"Fund II","rs":false}];
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ASOF=new Date();ASOF.setHours(0,0,0,0);const ASOF_Y=ASOF.getFullYear()+(ASOF-new Date(ASOF.getFullYear(),0,1))/(365.25*864e5);
+const ASOF_TXT=ASOF.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});{const el=document.getElementById("asof");if(el)el.textContent=ASOF_TXT}
+const SECN={ps:"Provider services",ph:"Pharma services",mp:"Medical products"};
+const NORM={ps:6.1,ph:6.0,mp:6.3};
+const NORMB={ps:"PE Info healthcare services, 2026 YTD",ph:"Proxy: business and professional services",mp:"Proxy: industrials and manufacturing"};
+const CORE={ps:["Physician practice management","Behavioral health","Home health","Hospice","Dermatology","Ambulatory surgery","Home and ambulatory infusion","Kidney care","Women's health","Pharmacy services","Specialty pharmacy","ABA therapy","Dental support"],
+  ph:["Site network and CRO","CDMO","Regulatory and IRB services","Commercialization services","Specialty distribution","Clinical supply and packaging","Preclinical CRO","Bioanalytical lab services"],
+  mp:["Surgical instruments","Wound care products","Diagnostics consumables","Orthopedic products","Dental products","Infection prevention","Ophthalmic products","Patient monitoring"]};
+const SIG={cfo:"New CFO hired in the last 12 months",bank:"Banker engaged, per press or market chatter",addon:"Add-on pace has slowed",ceo:"CEO change in the last 12 months",recap:"Dividend recap taken",cv:"Named as a continuation vehicle candidate",qoe:"Sell-side quality of earnings reported"};
+const WDEF={hold:25,fund:25,raise:15,debt:15,sig:20};
+const WN={hold:"Hold vs sector norm",fund:"Age of the owning fund",raise:"Sponsor raising a new fund",debt:"Debt maturity",sig:"Exit-prep signals"};
+const SP=Object.fromEntries(SPONSORS.map(s=>[s.n,s]));
+let W={...WDEF}, EB={min:20,max:60};
+const S={view:"list",secs:new Set(["ps","ph","mp"]),minL:0,sp:"",fitOnly:false,shortOnly:false,notCrm:false,sel:null,sort:"P",crmOpen:null,bulk:false};
+let SHORT=new Set();
+try{SHORT=new Set(JSON.parse(localStorage.getItem("ew-short")||"[]"))}catch(e){}
+const saveShort=()=>{try{localStorage.setItem("ew-short",JSON.stringify([...SHORT]))}catch(e){}};
+const TEAM=["A. Rivera","K. Chen","S. Patel","T. Brooks","M. Okafor"];
+const LISTS=["Platform targets, 2027","Add-on candidates for current platforms","Provider services","Pharma services","Medical products"];
+const CRM0={2:{stage:"Met management",owner:"K. Chen",list:"Provider services",last:"Sep 2026",pre:true},15:{stage:"Tracking",owner:"A. Rivera",list:"Pharma services",last:"Jun 2026",pre:true},22:{stage:"Tracking",owner:"A. Rivera",list:"Medical products",last:"Aug 2026",pre:true}};
+let SENT={};
+try{SENT=JSON.parse(localStorage.getItem("ew-crm")||"{}")||{}}catch(e){SENT={}}
+const saveSent=()=>{try{localStorage.setItem("ew-crm",JSON.stringify(SENT))}catch(e){}};
+const crmRec=id=>SENT[id]||CRM0[id]||null;
+const DUE=(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date(ASOF.getFullYear(),ASOF.getMonth(),ASOF.getDate()+14));
+const fmtD=s=>{const[y,m,dd]=s.split("-").map(Number);return MON[m-1]+" "+dd+", "+y};
+const clamp=x=>Math.max(0,Math.min(100,x));
+const ym=s=>{const[y,m]=s.split("-").map(Number);return new Date(y,m-1,15)};
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtYM=s=>{const d=ym(s);return MON[d.getMonth()]+" "+d.getFullYear()};
+
+function score(c){
+  const hold=(ASOF-ym(c.acq))/(365.25*864e5);
+  const sp=SP[c.sp], fundAge=ASOF_Y-(sp.v+0.5);
+  const mo=Math.round((ym(c.debt)-ASOF)/(30.44*864e5));
+  const comp={
+    hold:clamp((hold-(NORM[c.sec]-3))/6*100),
+    fund:clamp((fundAge-6)/6*100),
+    raise:sp.rs?100:0,
+    debt:mo<=12?100:mo<=24?60:mo<=36?25:0,
+    sig:Math.min(100,c.sig.length*30)};
+  const wt=Object.values(W).reduce((a,b)=>a+b,0)||1;
+  const L=Math.round(Object.keys(comp).reduce((a,k)=>a+comp[k]*W[k],0)/wt);
+  const secF=CORE[c.sec].includes(c.sub)?100:45;
+  let size=100; if(c.eb<EB.min) size=clamp(100-(EB.min-c.eb)/Math.max(EB.min,1)*160); else if(c.eb>EB.max) size=clamp(100-(c.eb-EB.max)/Math.max(EB.max,1)*160);
+  const F=Math.round(.4*secF+.4*size+.2*(c.imp?100:30));
+  const P=Math.round(L*F/100);
+  return {...c,hold,fundAge,mo,comp,L,F,P,secF,size};
+}
+function all(){return CO.map(score)}
+function visible(list){
+  let r=list.filter(c=>S.secs.has(c.sec)&&c.L>=S.minL&&(!S.sp||c.sp===S.sp)&&(!S.fitOnly||c.F>=60)&&(!S.shortOnly||SHORT.has(c.id))&&(!S.notCrm||!crmRec(c.id)));
+  return r.sort((a,b)=>b[S.sort]-a[S.sort]||b.P-a.P);
+}
+function why(c){
+  const wt=Object.values(W).reduce((a,b)=>a+b,0)||1, sp=SP[c.sp], out=[];
+  const pts=k=>Math.round(c.comp[k]*W[k]/wt);
+  const d=c.hold-NORM[c.sec];
+  out.push([pts("hold"),`Held ${c.hold.toFixed(1)} years, ${Math.abs(d).toFixed(1)} ${d>=0?"over":"under"} the ${SECN[c.sec].toLowerCase()} norm of ${NORM[c.sec]}`]);
+  out.push([pts("fund"),`${sp.f} (${sp.v} vintage) is in year ${Math.ceil(c.fundAge)}${c.fundAge>=10?"; past a standard ten-year life":""}`]);
+  if(sp.rs) out.push([pts("raise"),`${c.sp} is raising its next fund`]);
+  out.push([pts("debt"),c.mo<=0?`Credit facility was due ${fmtYM(c.debt)}; check for an extension`:`Credit facility matures ${fmtYM(c.debt)} (${c.mo} months)`]);
+  if(c.sig.length) out.push([pts("sig"),c.sig.map(s=>SIG[s]).join("; ")]);
+  return out.sort((a,b)=>b[0]-a[0]);
+}
+function nextStep(c){
+  const who=c.rel?(c.rel.w==="Sponsor"?"sponsor":c.rel.w):"";
+  const hot=c.sig.includes("bank")||c.sig.includes("qoe");
+  if(c.rel&&c.rel.s>=60) return hot?`A process looks close. Ask ${c.rel.o} to call the ${who} this week and ask for an early look before the book goes out.`:`Ask ${c.rel.o} to catch up with the ${who} before a banker is hired; offer a view on the sector rather than a bid.`;
+  if(c.rel) return `${c.rel.o}'s tie to the ${who} is light. Warm it up first: a sector dinner or an operating-partner introduction${hot?", soon, since a process may be starting":""}.`;
+  return hot?"No one at the firm knows them and a process may be starting. Ask the banker coverage team for an introduction.":"No relationship on file. Find a path through the sponsor's other portfolio CEOs or an operating partner.";
+}
+function brief(c){
+  return `${c.n} (${c.sub}, ${c.st}; EBITDA about $${c.eb}M)\nOwner: ${c.sp}, held since ${fmtYM(c.acq)}\nLikely to trade ${c.L}/100 · Fit ${c.F}/100 · Priority ${c.P}\nWhy now:\n${why(c).map(w=>"- "+w[1]).join("\n")}\nNext step: ${nextStep(c)}\n(Synthetic example)`;
+}
+function meter(v,cls){return `<div class="meter ${cls||""}"><span class="num">${v}</span><i><u style="width:${v}%"></u></i></div>`}
+function pillL(v){return v>=65?"p-crit":v>=45?"p-warn":"p-off"}
+function detailHTML(c){
+  if(!c) return `<div class="empty">Pick a company to see why it ranks where it does.</div>`;
+  const sp=SP[c.sp];
+  return `<div class="dhead"><div class="hint"><span class="dot" style="background:var(--${c.sec})"></span>${esc(SECN[c.sec])} · ${esc(c.sub)}</div><h2>${esc(c.n)}</h2><div class="sub">${esc(c.st)} · EBITDA about <span class="num">$${c.eb}M</span> · ${esc(c.note)}</div></div>
+  <div class="scores"><div class="score l"><span>Likely to trade</span><b class="num">${c.L}</b></div><div class="score"><span>Fit</span><b class="num">${c.F}</b></div></div>
+  <div><h3>Why now</h3><ul class="why" style="margin-top:6px">${why(c).map(w=>`<li><span class="pts">+${w[0]}</span><span>${esc(w[1])}</span></li>`).join("")}</ul><div class="hint" style="margin-top:4px">Points are each signal's weighted share of the likelihood score.</div></div>
+  <dl class="kv"><dt>Owner</dt><dd>${esc(c.sp)} · ${esc(sp.f)}${sp.rs?' <span class="pill p-warn">Raising</span>':""}</dd><dt>Acquired</dt><dd>${fmtYM(c.acq)}</dd><dt>Relationship</dt><dd>${c.rel?`${esc(c.rel.o)} knows the ${esc(c.rel.w==="Sponsor"?"sponsor":c.rel.w)} · strength <span class="num">${c.rel.s}</span>`:"None on file"}</dd></dl>
+  <div class="next"><div class="lbl2">Suggested next step</div>${esc(nextStep(c))}</div>
+  ${crmBlock(c)}
+  <div class="actions"><button class="btn ${SHORT.has(c.id)?"primary":""}" type="button" data-short="${c.id}" aria-pressed="${SHORT.has(c.id)}">${SHORT.has(c.id)?"On shortlist":"Add to shortlist"}</button><button class="btn" type="button" id="copyBrief">Copy brief</button><span class="status" id="cstat"></span></div>`;
+}
+function crmBlock(c){
+  const r=crmRec(c.id);
+  if(S.crmOpen===c.id){
+    const own=r?r.owner:(c.rel?c.rel.o:"");
+    return `<div class="crm-form" role="group" aria-label="Send to CRM">
+      <div class="lbl2">${r?"Update the existing CRM record":"Send to CRM"}</div>
+      ${r?`<p class="hint" style="margin:0">Matched an existing record by company name and website. This adds a note and a task; it won't create a duplicate.</p>`:""}
+      <div class="fields">
+        <label>Target list<select id="crmList">${LISTS.map(l=>`<option ${(r?r.list:LISTS[0])===l?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
+        <label>Deal owner<select id="crmOwner"><option value="">Unassigned</option>${TEAM.map(t=>`<option ${own===t?"selected":""}>${t}</option>`).join("")}</select></label>
+        <label>Stage<select id="crmStage">${["Target","Tracking","Outreach","Met management"].map(s=>`<option ${(r?r.stage:"Target")===s?"selected":""}>${s}</option>`).join("")}</select></label>
+        <label>Follow-up due<input type="date" id="crmDue" value="${DUE}"></label>
+      </div>
+      <label class="wide">Note<textarea id="crmNote" rows="4">${esc("Why now: "+why(c).map(w=>w[1]).join("; ")+".")}</textarea></label>
+      <label class="wide">Follow-up task<textarea id="crmTask" rows="2">${esc(nextStep(c))}</textarea></label>
+      <div class="actions"><button class="btn primary" type="button" id="crmGo">${r?"Confirm update":"Confirm and send"}</button><button class="btn" type="button" id="crmCancel">Cancel</button></div>
+    </div>`;
+  }
+  if(r) return `<div class="crm-on"><div><span class="pill p-good">In CRM</span> <b>${esc(r.list)}</b></div><div class="hint">Stage: ${esc(r.stage)} · owner ${esc(r.owner||"unassigned")} · ${r.pre?"last activity "+esc(r.last):"sent "+esc(r.date)+(r.due?", follow-up due "+fmtD(r.due):"")}</div><button class="btn" type="button" id="crmOpen">Update CRM record</button></div>`;
+  return `<div class="crm-on"><div class="hint">Not in the CRM yet.</div><button class="btn primary" type="button" id="crmOpen">Send to CRM</button></div>`;
+}
+function wireDetail(root,c){
+  const o=root.querySelector("#crmOpen"); if(o) o.onclick=()=>{S.crmOpen=c.id;render()};
+  const x=root.querySelector("#crmCancel"); if(x) x.onclick=()=>{S.crmOpen=null;render()};
+  const g=root.querySelector("#crmGo"); if(g) g.onclick=()=>{
+    const prev=crmRec(c.id);
+    SENT[c.id]={list:root.querySelector("#crmList").value,owner:root.querySelector("#crmOwner").value,stage:root.querySelector("#crmStage").value,due:root.querySelector("#crmDue").value||DUE,note:root.querySelector("#crmNote").value,task:root.querySelector("#crmTask").value,date:ASOF_TXT,upd:!!prev};
+    saveSent(); S.crmOpen=null; render();
+    const st=document.querySelector("#"+(S.view==="map"?"detail2":"detail")+" #cstat"); if(st) st.textContent=prev?"CRM record updated (simulated).":"Sent to the CRM (simulated).";
+  };
+  root.querySelectorAll("[data-short]").forEach(b=>b.onclick=()=>toggleShort(+b.dataset.short));
+  const cb=root.querySelector("#copyBrief");
+  if(cb) cb.onclick=async()=>{const t=brief(c),st=root.querySelector("#cstat");
+    try{await navigator.clipboard.writeText(t);st.textContent="Copied."}catch(e){st.textContent="Copy blocked here; the brief is below.";const pre=document.createElement("pre");pre.className="num";pre.style.cssText="white-space:pre-wrap;font-size:12px;margin:0";pre.textContent=t;root.appendChild(pre)}};
+}
+function toggleShort(id){SHORT.has(id)?SHORT.delete(id):SHORT.add(id);saveShort();render()}
+function renderRail(list,vis){
+  const V=[["list","Watchlist",vis.length],["map","Hold map",""],["sp","Sponsors",SPONSORS.length],["how","How it scores",""]];
+  $("views").innerHTML=V.map(([k,n,c])=>`<button type="button" data-v="${k}" ${S.view===k?'aria-current="page"':""}><span>${n}</span><span class="k">${c}</span></button>`).join("");
+  $("views").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.view=b.dataset.v;render()});
+  $("secChips").innerHTML=Object.keys(SECN).map(k=>`<button type="button" class="chip" data-s="${k}" aria-pressed="${S.secs.has(k)}"><i style="background:var(--${k})"></i>${SECN[k]}</button>`).join("");
+  $("secChips").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(S.secs.has(k)){if(S.secs.size>1)S.secs.delete(k)}else S.secs.add(k);render()});
+  $("minLv").textContent=S.minL;
+  const past=list.filter(c=>c.hold>NORM[c.sec]).length, hot=list.filter(c=>c.L>=65).length, warm=list.filter(c=>c.rel&&c.rel.s>=60&&c.P>=40).length;
+  const inCrm=list.filter(c=>crmRec(c.id)).length;
+  $("stats").innerHTML=`<div><b class="num">${inCrm}</b><span>already in the CRM</span></div><div><b class="num">${past}</b><span>past their sector's norm</span></div><div><b class="num">${hot}</b><span>likely to trade, 65+</span></div><div><b class="num">${warm}</b><span>high priority with a warm tie</span></div>`;
+}
+function renderBulk(list){
+  const todo=list.filter(c=>SHORT.has(c.id)&&!crmRec(c.id)).sort((a,b)=>b.P-a.P);
+  $("bulkBtn").textContent=`Send shortlist to CRM (${todo.length})`; $("bulkBtn").disabled=!todo.length;
+  $("bulkBtn").onclick=()=>{S.bulk=!S.bulk;render()};
+  const box=$("bulk");
+  if(!S.bulk||!todo.length){box.hidden=true;box.innerHTML="";return}
+  box.hidden=false;
+  box.innerHTML=`<div class="lbl2">Send ${todo.length} shortlisted ${todo.length===1?"company":"companies"} to the CRM</div>
+   <div class="fields"><label>Target list<select id="bList">${LISTS.map(l=>`<option>${esc(l)}</option>`).join("")}</select></label><label>Stage<select id="bStage"><option>Target</option><option>Tracking</option></select></label></div>
+   <div class="tablewrap"><table><thead><tr><th>Company</th><th>Deal owner</th><th class="r">Priority</th></tr></thead><tbody>${todo.map(c=>`<tr><td>${esc(c.n)}</td><td><select data-own="${c.id}" aria-label="Deal owner for ${esc(c.n)}"><option value="">Unassigned</option>${TEAM.map(t=>`<option ${c.rel&&c.rel.o===t?"selected":""}>${t}</option>`).join("")}</select></td><td class="r num">${c.P}</td></tr>`).join("")}</tbody></table></div>
+   <p class="hint" style="margin:0">Each record gets a why-now note and a follow-up task for its owner, due ${fmtD(DUE)}. Companies already in the CRM are left out.</p>
+   <div class="actions"><button class="btn primary" type="button" id="bGo">Confirm and send ${todo.length}</button><button class="btn" type="button" id="bCancel">Cancel</button><span class="status" id="bStat"></span></div>`;
+  $("bCancel").onclick=()=>{S.bulk=false;render()};
+  $("bGo").onclick=()=>{const L=$("bList").value,stg=$("bStage").value;
+    todo.forEach(c=>{SENT[c.id]={list:L,owner:box.querySelector(`[data-own="${c.id}"]`).value,stage:stg,due:DUE,note:"Why now: "+why(c).map(w=>w[1]).join("; ")+".",task:nextStep(c),date:ASOF_TXT}});
+    saveSent(); S.bulk=false; render(); $("count").textContent=`${todo.length} sent to the CRM (simulated) · `+$("count").textContent;};
+}
+function renderList(vis){
+  $("count").textContent=`${vis.length} of ${CO.length} shown`;
+  renderBulk(all());
+  document.querySelectorAll("th button[data-sort]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.sort===S.sort));b.onclick=()=>{S.sort=b.dataset.sort;render()}});
+  if(!vis.some(c=>c.id===S.sel)) S.sel=vis[0]?vis[0].id:null;
+  $("rows").innerHTML=vis.length?vis.map(c=>`<tr class="pick" data-id="${c.id}" aria-selected="${c.id===S.sel}" tabindex="0"><td class="co"><b><span class="dot" style="background:var(--${c.sec})"></span>${esc(c.n)}</b><small>${esc(c.sub)} · $${c.eb}M${crmRec(c.id)?' <span class="crm-tag">In CRM</span>':""}</small><small class="mob num">${esc(c.sp)} · ${c.hold.toFixed(1)} yrs</small></td><td class="co"><b style="font-weight:500">${esc(c.sp)}</b><small class="num">${c.hold.toFixed(1)} yrs · fund yr ${Math.ceil(c.fundAge)}</small></td><td class="r">${meter(c.L)}</td><td class="r">${meter(c.F,"fit")}</td><td class="r"><span class="pill ${(c.P>=50?"p-crit":c.P>=35?"p-warn":"p-off")} num">${c.P}</span></td><td><button type="button" class="star" data-short="${c.id}" aria-pressed="${SHORT.has(c.id)}" aria-label="${SHORT.has(c.id)?"Remove from":"Add to"} shortlist: ${esc(c.n)}">${SHORT.has(c.id)?"★":"☆"}</button></td></tr>`).join(""):`<tr><td colspan="6" class="empty">No companies match these filters.</td></tr>`;
+  $("rows").querySelectorAll("tr.pick").forEach(tr=>{tr.onclick=e=>{if(e.target.closest("[data-short]"))return;S.sel=+tr.dataset.id;S.crmOpen=null;render();if(window.innerWidth<1180)$("detail").scrollIntoView({block:"start"})};tr.onkeydown=e=>{if(e.key==="Enter"){S.sel=+tr.dataset.id;render()}}});
+  $("rows").querySelectorAll("[data-short]").forEach(b=>b.onclick=e=>{e.stopPropagation();toggleShort(+b.dataset.short)});
+  const c=vis.find(x=>x.id===S.sel);
+  $("detail").innerHTML=detailHTML(c); wireDetail($("detail"),c);
+}
+function renderMap(vis){
+  const Wd=640,H=420,m={l:48,r:16,t:16,b:40}, X=v=>m.l+v/13*(Wd-m.l-m.r), Y=v=>H-m.b-v/15*(H-m.t-m.b);
+  let g="";
+  g+=`<rect class="zone" x="${X(6)}" y="${Y(15)}" width="${X(13)-X(6)}" height="${Y(8)-Y(15)}"/>`;
+  for(let i=0;i<=13;i++) g+=`<line class="grid" x1="${X(i)}" x2="${X(i)}" y1="${Y(0)}" y2="${Y(15)}"/><text x="${X(i)}" y="${H-m.b+16}" text-anchor="middle">${i}</text>`;
+  for(let j=0;j<=15;j+=3) g+=`<line class="grid" x1="${X(0)}" x2="${X(13)}" y1="${Y(j)}" y2="${Y(j)}"/><text x="${m.l-8}" y="${Y(j)+4}" text-anchor="end">${j}</text>`;
+  g+=`<line class="ref" x1="${X(6)}" x2="${X(6)}" y1="${Y(0)}" y2="${Y(15)}"/><text x="${X(6)+4}" y="${Y(14.4)}">~6-yr typical hold</text>`;
+  g+=`<line class="ref" x1="${X(0)}" x2="${X(13)}" y1="${Y(8)}" y2="${Y(8)}"/><text x="${X(0.15)}" y="${Y(8)-5}">fund year 8</text>`;
+  g+=`<text x="${X(12.9)}" y="${Y(14.4)}" text-anchor="end" style="fill:var(--accent)">overdue</text>`;
+  g+=`<text x="${(X(0)+X(13))/2}" y="${H-6}" text-anchor="middle">years held</text><text transform="translate(12 ${(Y(0)+Y(15))/2}) rotate(-90)" text-anchor="middle">age of owning fund (years)</text>`;
+  const shape=(c,x,y,r)=>c.sec==="ph"?`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}"`:c.sec==="mp"?`<path d="M${x} ${y-r*1.25}L${x+r*1.25} ${y}L${x} ${y+r*1.25}L${x-r*1.25} ${y}Z"`:`<circle cx="${x}" cy="${y}" r="${r}"`;
+  const pts=[...vis].sort((a,b)=>b.eb-a.eb).map(c=>{const r=4+Math.sqrt(c.eb)*1.1;return `${shape(c,X(Math.min(c.hold,12.8)),Y(Math.min(c.fundAge,14.8)),r)} class="pt${c.id===S.sel?" sel":""}" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.n)}: held ${c.hold.toFixed(1)} years, fund year ${Math.ceil(c.fundAge)}" style="fill:var(--${c.sec});fill-opacity:.82"><title>${esc(c.n)} · likely ${c.L} · fit ${c.F}</title>${c.sec==="ps"?"</circle>":c.sec==="ph"?"</rect>":"</path>"}`}).join("");
+  $("map").innerHTML=`<svg class="map" viewBox="0 0 ${Wd} ${H}" role="group" aria-label="Hold map">${g}${pts}</svg>`;
+  $("map").querySelectorAll(".pt").forEach(p=>{const go=()=>{S.sel=+p.dataset.id;S.crmOpen=null;render()};p.onclick=go;p.onkeydown=e=>{if(e.key==="Enter")go()}});
+  $("legend").innerHTML=`<span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--ps)"/></svg> Provider services</span><span><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="var(--ph)"/></svg> Pharma services</span><span><svg width="12" height="12" aria-hidden="true"><path d="M6 0L12 6L6 12L0 6Z" fill="var(--mp)"/></svg> Medical products</span><span class="hint">Click a point for its detail.</span>`;
+  if(!vis.some(c=>c.id===S.sel)) S.sel=vis[0]?vis[0].id:null;
+  const c=vis.find(x=>x.id===S.sel);
+  $("detail2").innerHTML=detailHTML(c); wireDetail($("detail2"),c);
+}
+function renderSp(list){
+  const rows=SPONSORS.map(s=>{const cs=list.filter(c=>c.sp===s.n);const age=ASOF_Y-(s.v+0.5);
+    const ties=cs.filter(c=>c.rel).map(c=>c.rel.o);const best=cs.filter(c=>c.rel).sort((a,b)=>b.rel.s-a.rel.s)[0];
+    return {s,cs,age,past:cs.filter(c=>c.hold>NORM[c.sec]).length,avg:cs.length?Math.round(cs.reduce((a,c)=>a+c.L,0)/cs.length):0,best}}).sort((a,b)=>b.avg-a.avg);
+  $("sprows").innerHTML=rows.map(r=>`<tr class="pick" data-sp="${esc(r.s.n)}" tabindex="0"><td><b>${esc(r.s.n)}</b></td><td>${esc(r.s.f)} · ${r.s.v}</td><td class="r num">${r.age.toFixed(1)}</td><td>${r.s.rs?'<span class="pill p-warn">Raising</span>':'<span class="hint">No</span>'}</td><td class="r num">${r.cs.length}</td><td class="r num">${r.past}</td><td class="r">${meter(r.avg)}</td><td>${r.best?`${esc(r.best.rel.o)} <span class="hint">via ${esc(r.best.n.split(" ")[0])}</span>`:'<span class="hint">None</span>'}</td></tr>`).join("");
+  $("sprows").querySelectorAll("tr").forEach(tr=>{const go=()=>{S.sp=tr.dataset.sp;S.view="list";$("spSel").value=S.sp;render()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter")go()}});
+}
+function renderHow(){
+  $("wrows").innerHTML=Object.keys(W).map(k=>`<div class="row"><label for="w-${k}">${WN[k]}</label><input type="range" id="w-${k}" min="0" max="50" step="5" value="${W[k]}"><span class="num">${W[k]}</span></div>`).join("");
+  Object.keys(W).forEach(k=>{const el=$("w-"+k);el.oninput=()=>{W[k]=+el.value;el.nextElementSibling.textContent=W[k];renderRail(all(),visible(all()))}});
+  $("ebMin").value=EB.min;$("ebMax").value=EB.max;
+  $("norms").innerHTML=Object.keys(SECN).map(k=>`<tr><td><span class="dot" style="background:var(--${k})"></span>${SECN[k]}</td><td class="r num">${NORM[k].toFixed(1)} yrs</td><td class="hint">${NORMB[k]}</td></tr>`).join("");
+}
+function render(){
+  const list=all(), vis=visible(list);
+  renderRail(list,vis);
+  ["list","map","sp","how"].forEach(v=>$("v-"+v).hidden=S.view!==v);
+  if(S.view==="list") renderList(vis);
+  if(S.view==="map") renderMap(vis);
+  if(S.view==="sp") renderSp(list);
+  if(S.view==="how") renderHow();
+}
+$("spSel").innerHTML=`<option value="">All sponsors</option>`+SPONSORS.map(s=>`<option>${esc(s.n)}</option>`).join("");
+$("spSel").onchange=e=>{S.sp=e.target.value;render()};
+$("minL").oninput=e=>{S.minL=+e.target.value;render()};
+$("fitOnly").onchange=e=>{S.fitOnly=e.target.checked;render()};
+$("shortOnly").onchange=e=>{S.shortOnly=e.target.checked;render()};
+$("notCrm").onchange=e=>{S.notCrm=e.target.checked;render()};
+$("resetDemo").onclick=()=>{SHORT=new Set();SENT={};saveShort();saveSent();$("rstat").textContent="Cleared.";renderRail(all(),visible(all()))};
+$("resetW").onclick=()=>{W={...WDEF};renderHow();renderRail(all(),visible(all()))};
+$("ebMin").onchange=e=>{EB.min=Math.max(0,+e.target.value||0);renderRail(all(),visible(all()))};
+$("ebMax").onchange=e=>{EB.max=Math.max(EB.min,+e.target.value||0);e.target.value=EB.max;renderRail(all(),visible(all()))};
+render();
+})();
+</script>
+
+</body></html>

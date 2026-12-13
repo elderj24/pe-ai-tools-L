@@ -1,0 +1,521 @@
+<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Linden - Claim Substantiation Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<style>
+/* Layout: a reviewer's desk. Draft on the left like a marked-up proof, findings on the right like a review log. */
+:root{
+  --bg:#f3f5f8; --sheet:#ffffff; --ink:#16202c; --muted:#5a6676; --line:#d8dee6; --line-soft:#e9edf2;
+  --accent:#1d4f91; --accent-soft:#e7eef9;
+  --ok:#1d7549; --ok-soft:#e2f1e8; --warn:#9a5900; --warn-soft:#fbeed8; --crit:#b3212d; --crit-soft:#fbe4e6;
+  --f-doc:"Newsreader",Georgia,"Times New Roman",serif;
+  --f-ui:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --sheet:#161d26; --ink:#e5eaf0; --muted:#9ba7b5; --line:#2b3542; --line-soft:#222b36;
+  --accent:#86aeea; --accent-soft:#1b2a40;
+  --ok:#62c693; --ok-soft:#142d20; --warn:#e3a94f; --warn-soft:#33260f; --crit:#f2777f; --crit-soft:#3a1a1f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --sheet:#161d26; --ink:#e5eaf0; --muted:#9ba7b5; --line:#2b3542; --line-soft:#222b36;
+  --accent:#86aeea; --accent-soft:#1b2a40;
+  --ok:#62c693; --ok-soft:#142d20; --warn:#e3a94f; --warn-soft:#33260f; --crit:#f2777f; --crit-soft:#3a1a1f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-doc);font-weight:500;font-size:clamp(26px,4vw,34px);line-height:1.15;margin:4px 0 0;text-wrap:balance}
+.sub{color:var(--muted);max-width:62ch;margin:6px 0 0}
+.tag{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:3px 8px;white-space:nowrap}
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:8px 0 18px;overflow-x:auto}
+nav.tabs a{font-weight:500;color:var(--muted);text-decoration:none;padding:10px 14px;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs a:focus-visible,button:focus-visible,input:focus-visible,.claim:focus-visible,mark:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rulebar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;background:var(--sheet);padding:3px;gap:3px}
+.seg button{font:inherit;font-size:13.5px;border:0;background:transparent;color:var(--muted);padding:7px 12px;border-radius:4px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.lbl{font-size:12.5px;color:var(--muted)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:18px}
+.summary > div{background:var(--sheet);padding:12px 14px}
+.summary .k{font-size:12px;color:var(--muted)}
+.summary .v{font-family:var(--f-mono);font-size:22px;font-variant-numeric:tabular-nums;margin-top:2px}
+.v.ok{color:var(--ok)}.v.warn{color:var(--warn)}.v.crit{color:var(--crit)}
+.desk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.desk{grid-template-columns:1fr}}
+.proof{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:22px 24px 26px;min-width:0}
+.proof .meta{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;border-bottom:1px solid var(--line-soft);padding-bottom:10px;margin-bottom:16px}
+.proof h2{font-family:var(--f-doc);font-weight:600;font-size:24px;line-height:1.2;margin:0 0 12px;text-wrap:balance}
+.proof p{font-family:var(--f-doc);font-size:18px;line-height:1.65;margin:0 0 14px;max-width:62ch}
+mark{background:transparent;color:inherit;border-bottom:2px solid;padding:1px 0;cursor:pointer;border-radius:1px}
+mark.ok{border-color:var(--ok)} mark.warn{border-color:var(--warn)} mark.crit{border-color:var(--crit)}
+mark.on.ok{background:var(--ok-soft)} mark.on.warn{background:var(--warn-soft)} mark.on.crit{background:var(--crit-soft)}
+mark sup{font-family:var(--f-mono);font-size:10px;color:var(--muted);margin-left:2px}
+.missing{margin-top:18px;border:1px dashed var(--crit);border-radius:5px;padding:10px 14px;background:var(--crit-soft)}
+.missing .h{font-weight:600;font-size:13px;color:var(--crit);margin-bottom:4px}
+.missing ul{margin:0;padding-left:18px;font-size:14px}
+.log{display:flex;flex-direction:column;gap:10px;min-width:0}
+.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chipbtn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--sheet);color:var(--muted);border-radius:999px;padding:4px 11px;cursor:pointer}
+.chipbtn[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
+.claim{background:var(--sheet);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:5px;padding:12px 14px;cursor:pointer}
+.claim.ok{border-left-color:var(--ok)}.claim.warn{border-left-color:var(--warn)}.claim.crit{border-left-color:var(--crit)}
+.claim.on{box-shadow:0 0 0 2px var(--accent-soft);border-color:var(--accent)}
+.claim .row1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.num{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.pill{font-size:11.5px;font-weight:600;letter-spacing:.03em;border-radius:3px;padding:2px 7px;text-transform:uppercase}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.crit{background:var(--crit-soft);color:var(--crit)}
+.claim .issue{font-weight:600;font-size:14px}
+.claim .quote{font-family:var(--f-doc);font-size:15.5px;color:var(--muted);margin:6px 0 0}
+.claim dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:10px 0 0;font-size:13.5px}
+.claim dt{color:var(--muted);font-size:12.5px}
+.claim dd{margin:0;min-width:0}
+.src{font-family:var(--f-mono);font-size:12px;color:var(--accent)}
+.claim .detail{display:none}
+.claim.on .detail{display:block}
+.hint{font-size:12.5px;color:var(--muted)}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:720px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+td.mono{font-family:var(--f-mono);font-size:12.5px;white-space:nowrap}
+.btn{font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--accent);color:var(--accent);background:var(--sheet);border-radius:5px;padding:7px 14px;cursor:pointer}
+.btn:hover{background:var(--accent-soft)}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.toast{font-size:13px;color:var(--ok)}
+.mgrid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.mgrid{grid-template-columns:1fr}}
+.ctrl{display:flex;flex-direction:column;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+.ctrl output{font-family:var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent)}
+.ctrl .grp{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line-soft);padding-top:12px}
+.scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+@media (max-width:560px){.scen{grid-template-columns:1fr}}
+.scen > div{background:var(--sheet);padding:14px 16px}
+.scen .t{font-size:13px;color:var(--muted)}
+.scen .e{font-family:var(--f-mono);font-size:24px;font-variant-numeric:tabular-nums;margin-top:4px}
+.scen .m{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+.scen .d{font-family:var(--f-mono);font-size:13px;margin-top:6px}
+.up{color:var(--ok)}.down{color:var(--crit)}
+.chartbox{margin-top:16px}
+.chartbox svg{width:100%;height:auto;display:block}
+.takeaway{font-family:var(--f-doc);font-size:19px;line-height:1.45;margin:16px 0 0;max-width:62ch}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px;max-width:70ch}
+.prose{max-width:68ch}
+.prose h3{font-family:var(--f-doc);font-weight:600;font-size:20px;margin:22px 0 8px}
+.prose p,.prose li{font-size:14.5px}
+.prose ul{padding-left:18px}
+footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+@media (prefers-reduced-motion:no-preference){.claim,mark{transition:background-color .15s,border-color .15s,box-shadow .15s}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Regulated content pre-review · prototype</div>
+      <h1>Claim Substantiation Desk</h1>
+      <p class="sub">Checks every claim in a draft against its source documents and the rulebook for that document type, then hands the reviewer an annotated reference pack. The last tab shows what the time savings do to margin under hourly and fixed-fee pricing.</p>
+    </div>
+    <span class="tag">Synthetic data · fictional products</span>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#review" data-view="review">Review</a>
+    <a href="#references" data-view="references">Reference pack</a>
+    <a href="#margin" data-view="margin">Margin bridge</a>
+    <a href="#portfolio" data-view="portfolio">Where it applies</a>
+  </nav>
+
+  <div class="rulebar" id="rulebar">
+    <span class="lbl">Rulebook</span>
+    <div class="seg" role="group" aria-label="Rulebook" id="modeSeg"></div>
+  </div>
+
+  <section id="v-review">
+    <div class="summary" id="summary"></div>
+    <div class="desk">
+      <article class="proof" id="proof"></article>
+      <div class="log">
+        <div class="filters" id="filters"></div>
+        <div id="claims" class="log"></div>
+        <p class="hint">Select a claim or an underlined passage to see the source and the suggested fix. A human reviewer approves every finding.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-references" hidden>
+    <div class="toolbar">
+      <div>
+        <div class="eyebrow" id="refEyebrow"></div>
+        <p class="sub" style="margin-top:2px">Each claim mapped to its source and location, ready to attach for the review meeting.</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="toast" id="copyToast" aria-live="polite"></span><button class="btn" id="copyBtn" type="button">Copy reference pack</button></div>
+    </div>
+    <div class="tablewrap"><table id="refTable"></table></div>
+    <h3 style="font-family:var(--f-doc);font-weight:600;font-size:19px;margin:22px 0 8px">Sources on file</h3>
+    <div class="tablewrap"><table id="srcTable" style="min-width:520px"></table></div>
+  </section>
+
+  <section id="v-margin" hidden>
+    <div class="mgrid">
+      <div class="card ctrl" id="ctrl">
+        <div class="grp" style="border:0;padding:0">One service line today</div>
+        <div><label for="n">Deliverables per year <output id="o-n"></output></label><input type="range" id="n" min="500" max="5000" step="100" value="2000"></div>
+        <div><label for="h">Hours per deliverable <output id="o-h"></output></label><input type="range" id="h" min="10" max="120" step="2" value="60"></div>
+        <div><label for="bill">Bill rate per hour <output id="o-bill"></output></label><input type="range" id="bill" min="100" max="400" step="5" value="225"></div>
+        <div><label for="cost">Delivery cost per hour <output id="o-cost"></output></label><input type="range" id="cost" min="50" max="200" step="5" value="110"></div>
+        <div><label for="oh">Overhead (fixed) <output id="o-oh"></output></label><input type="range" id="oh" min="0" max="20" step="0.5" value="7"></div>
+        <div class="grp">With the pre-check</div>
+        <div><label for="s">Share of hours the tool touches <output id="o-s"></output></label><input type="range" id="s" min="10" max="90" step="5" value="50"></div>
+        <div><label for="r">Time saved on those hours <output id="o-r"></output></label><input type="range" id="r" min="0" max="80" step="5" value="40"></div>
+        <div><label for="tool">Tool cost per deliverable <output id="o-tool"></output></label><input type="range" id="tool" min="0" max="600" step="25" value="150"></div>
+        <div><label for="give">Savings passed to client (fixed-fee) <output id="o-give"></output></label><input type="range" id="give" min="0" max="100" step="5" value="25"></div>
+        <div><label for="resell">Freed hours resold as new work <output id="o-resell"></output></label><input type="range" id="resell" min="0" max="100" step="5" value="0"></div>
+      </div>
+      <div style="min-width:0">
+        <div class="scen" id="scen"></div>
+        <div class="card chartbox">
+          <div class="toolbar" style="margin-bottom:6px">
+            <div class="eyebrow">EBITDA bridge from today</div>
+            <div class="seg" role="group" aria-label="Pricing model" id="priceSeg">
+              <button type="button" data-p="hourly" aria-pressed="false">Hourly billing</button>
+              <button type="button" data-p="fixed" aria-pressed="true">Fixed-fee</button>
+            </div>
+          </div>
+          <div id="bridge"></div>
+        </div>
+        <p class="takeaway" id="takeaway"></p>
+        <p class="note">Illustrative model of one service line, not a forecast for any company. Fixed-fee price is set at today's effort, less the share of savings passed back to the client. Resold hours assume demand exists at the same price.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-portfolio" hidden>
+    <div class="tablewrap"><table id="fitTable"></table></div>
+    <div class="prose">
+      <h3>Why one engine covers all of these</h3>
+      <p>Each business turns source material into a regulated document, and a reviewer checks the document against the source and a rulebook before it goes out. The engine is the same in every case: pull out the claims, match each one to a passage in the source, test it against the rules, and show the reviewer the evidence. Only the rulebook and the source library change.</p>
+      <h3>How it stays safe to use</h3>
+      <ul>
+        <li>The tool flags and drafts. A qualified reviewer approves every change, and the existing review sign-off stays where it is.</li>
+        <li>Every flag cites the exact source passage, so a reviewer can check it in seconds instead of trusting it.</li>
+        <li>Client documents stay inside the company's own environment, with access limited to the team on that account.</li>
+        <li>Every run is logged with the draft version, the sources used and the reviewer's decision, which gives an audit trail.</li>
+      </ul>
+      <h3>What to measure in a pilot</h3>
+      <ul>
+        <li>Reviewer hours per deliverable, before and after.</li>
+        <li>Review rounds per deliverable and days from first draft to approval.</li>
+        <li>Share of tool flags the reviewer accepts, and issues the tool missed that the reviewer caught.</li>
+        <li>Price per deliverable on renewed contracts, to see whether savings are kept or given back.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <span>Prepared by JD Elder</span>
+    <span>Prototype on synthetic data. Products, studies and figures are fictional and illustrative.</span>
+   · <a href="../" style="color:inherit">Part of Linden AI &amp; Data Tools</a></footer>
+</div>
+
+<script>
+const MODES = {
+  mlr: {
+    label: "Promotional piece (MLR)",
+    rule: "Medical, legal and regulatory review",
+    title: "Clear skin that lasts. Dosing that fits.",
+    meta: ["Veltrazen (veltrumab) · fictional", "HCP email · draft v3", "Job code VLZ-HCP-0142", "Review round 1"],
+    time: [3.5, 1.0],
+    body: [
+      ["For adults with moderate-to-severe plaque psoriasis, ", {c:1,t:"Veltrazen helped 74% of patients reach clear or almost clear skin at Week 16"}, ". ", {c:2,t:"Patients saw results as early as Week 2."}],
+      [{c:3,t:"After two starter doses, Veltrazen is given once a month."}, " ", {c:4,t:"It is the most effective biologic available for psoriasis"}, ", and ", {c:5,t:"many patients also report relief from psoriatic arthritis symptoms"}, "."],
+      [{c:6,t:"Responses were maintained through Week 52."}, " ", {c:7,t:"Veltrazen is well tolerated"}, ", and ", {c:8,t:"93% of dermatologists surveyed said they would recommend it"}, "."],
+      ["Ask your Veltrazen representative about starting patients today."]
+    ],
+    missing: ["Important Safety Information is not included.", "No link or reference to the full Prescribing Information."],
+    sources: {
+      R1:["Veltrazen Prescribing Information §1, Indications","Label"],
+      R2:["Veltrazen Prescribing Information §14.1, Clinical Studies (VELA-1, VELA-2)","Label"],
+      R3:["Veltrazen Prescribing Information §2.1, Dosage","Label"],
+      R4:["Veltrazen Prescribing Information §5.1 and §6.1, Warnings and Adverse Reactions","Label"],
+      R5:["Ortiz et al. 2025, 52-week open-label extension","Publication"],
+      R6:["Data on file: dermatologist survey, n=40, sponsor-funded","Data on file"]
+    },
+    claims: [
+      {c:1,s:"warn",issue:"Number doesn't match the source",src:"R2",loc:"§14.1, Table 3",evidence:"Pooled IGA 0/1 at Week 16 was 71% (VELA-1 72%, VELA-2 70%).",fix:"Use 71% and name the endpoint and trials: pooled VELA-1 and VELA-2, IGA 0/1 at Week 16."},
+      {c:2,s:"crit",issue:"No data supports this claim",src:"R2",loc:"§14.1, Figure 2",evidence:"First separation from placebo is shown at Week 4. There is no Week 2 endpoint.",fix:"Remove, or state that separation from placebo was seen at Week 4."},
+      {c:3,s:"ok",issue:"Matches the label",src:"R3",loc:"§2.1",evidence:"Two loading doses at Weeks 0 and 4, then every 4 weeks.",fix:"None needed."},
+      {c:4,s:"crit",issue:"Comparative claim with no head-to-head data",src:"R2",loc:"§14 (all studies)",evidence:"All referenced trials are placebo-controlled. No comparison with another biologic is on file.",fix:"Remove the superiority claim."},
+      {c:5,s:"crit",issue:"Off-label use",src:"R1",loc:"§1",evidence:"Indicated for moderate-to-severe plaque psoriasis in adults only.",fix:"Remove the psoriatic arthritis reference."},
+      {c:6,s:"ok",issue:"Supported, with a qualifier",src:"R5",loc:"Results, Figure 1",evidence:"Response maintained through Week 52 in the open-label extension.",fix:"Add that the Week 52 data come from an open-label extension."},
+      {c:7,s:"warn",issue:"Safety language lacks balance",src:"R4",loc:"§5.1, §6.1",evidence:"Warning for serious infections. Most common adverse reactions: upper respiratory infections, headache, injection-site reactions.",fix:"Replace with the most common adverse reactions and add the Important Safety Information."},
+      {c:8,s:"warn",issue:"Survey result needs its qualifier",src:"R6",loc:"Summary, Q4",evidence:"40 US dermatologists, sponsor-funded survey.",fix:"Say: in a sponsor-funded survey of 40 US dermatologists, 93% said they would recommend it."}
+    ]
+  },
+  irb: {
+    label: "Consent form (IRB)",
+    rule: "Institutional review board",
+    title: "Why am I being asked to take part?",
+    meta: ["Study VLZ-204 · fictional", "Informed consent form · draft v2", "Protocol v3.0", "Initial review"],
+    time: [2.5, 0.75],
+    body: [
+      ["You are being asked to join a research study of an investigational drug for plaque psoriasis. ", {c:1,t:"The study drug will treat your psoriasis."}, " ", {c:2,t:"The study lasts 24 weeks and includes 8 clinic visits."}],
+      [{c:3,t:"Taking part in this study has no risks."}, " ", {c:4,t:"You will be paid $50 for each completed visit, up to $400."}],
+      [{c:5,t:"Your information will be kept completely confidential."}, " ", {c:6,t:"You may stop taking part at any time without penalty or loss of benefits."}],
+      [{c:7,t:"Pursuant to the aforementioned protocol, subjects shall be randomized in a double-blinded fashion to investigational product or comparator."}]
+    ],
+    missing: ["No contact for questions about research participants' rights.", "No description of alternatives to taking part.", "No statement on treatment or compensation if injured."],
+    sources: {
+      R1:["Protocol VLZ-204 v3.0 §6, Schedule of visits","Protocol"],
+      R2:["Protocol §8 Risks and Investigator's Brochure §5","Protocol"],
+      R3:["21 CFR 50.25(a), required elements of informed consent","Regulation"],
+      R4:["45 CFR 46.116, general requirements (understandable language)","Regulation"],
+      R5:["Site budget and participant payment schedule","Budget"]
+    },
+    claims: [
+      {c:1,s:"crit",issue:"Overstates the benefit",src:"R3",loc:"(a)(3)",evidence:"The drug is investigational. The form must describe benefits that may reasonably be expected, not promise them.",fix:"Say: the study drug may or may not help your psoriasis. Researchers are studying whether it works."},
+      {c:2,s:"ok",issue:"Matches the protocol",src:"R1",loc:"§6, Table 2",evidence:"24-week treatment period, 8 scheduled visits.",fix:"None needed."},
+      {c:3,s:"crit",issue:"Risks are not described",src:"R2",loc:"§8.1",evidence:"Known risks include infections, injection-site reactions and headache. Foreseeable risks are a required element under R3 (a)(2).",fix:"List the foreseeable risks in plain language and say there may be risks that are not yet known."},
+      {c:4,s:"ok",issue:"Matches the budget",src:"R5",loc:"Participant payments",evidence:"$50 per completed visit, 8 visits.",fix:"None needed."},
+      {c:5,s:"warn",issue:"Limits of confidentiality missing",src:"R3",loc:"(a)(5)",evidence:"The form must describe how far confidentiality extends, including that the FDA may inspect records.",fix:"Say who may see the records (sponsor, FDA, the IRB) and how the information is protected."},
+      {c:6,s:"ok",issue:"Required element present",src:"R3",loc:"(a)(8)",evidence:"Participation is voluntary and may stop at any time without penalty.",fix:"None needed."},
+      {c:7,s:"warn",issue:"Reading level too high",src:"R4",loc:"(a)(3)",evidence:"About grade 16. Consent language must be understandable to the participant.",fix:"Say: you will be put in a group by chance, like flipping a coin. Neither you nor the study doctor will know which group you are in."}
+    ]
+  },
+  mdr: {
+    label: "Device file (EU MDR)",
+    rule: "EU Medical Device Regulation",
+    title: "Clinical evaluation summary",
+    meta: ["AquaSeal hydrocolloid dressing · fictional", "Class IIa", "Clinical evaluation report · draft v4", "Notified body submission"],
+    time: [4.0, 1.25],
+    body: [
+      [{c:1,t:"AquaSeal is indicated for all acute and chronic wounds in all patient populations."}, " ", {c:2,t:"In study AQS-01, AquaSeal reduced dressing-change time by 30% versus standard gauze."}],
+      [{c:3,t:"AquaSeal is fully biocompatible per ISO 10993."}, " ", {c:4,t:"The device is equivalent to the predicate device, so predicate clinical data apply."}],
+      [{c:5,t:"No serious incidents were reported in 2025 post-market surveillance."}, " ", {c:6,t:"The benefit-risk profile is favorable for the intended purpose."}]
+    ],
+    missing: ["No post-market clinical follow-up plan is referenced.", "State of the art and alternative treatments are not discussed."],
+    sources: {
+      R1:["Instructions for use §1, Intended purpose","Device file"],
+      R2:["Clinical investigation AQS-01 report","Study report"],
+      R3:["Biocompatibility test reports (ISO 10993-5 only)","Test report"],
+      R4:["Post-market surveillance report 2025","PMS"],
+      R5:["Equivalence table versus predicate device","Device file"],
+      R6:["MDR Annex XIV Part A, clinical evaluation","Regulation"]
+    },
+    claims: [
+      {c:1,s:"crit",issue:"Wider than the intended purpose",src:"R1",loc:"§1",evidence:"Intended purpose: acute, partial-thickness wounds in adults.",fix:"Match the intended purpose exactly."},
+      {c:2,s:"warn",issue:"Number doesn't match the source",src:"R2",loc:"Table 4",evidence:"Mean reduction 18% (95% CI 9% to 27%).",fix:"Use 18% with the confidence interval."},
+      {c:3,s:"warn",issue:"Testing covers one endpoint only",src:"R3",loc:"Summary",evidence:"Only cytotoxicity (ISO 10993-5) is reported. Sensitization and irritation results are pending.",fix:"State which endpoints are complete and add the remaining reports before submission."},
+      {c:4,s:"warn",issue:"Equivalence not fully shown",src:"R5",loc:"Table 1",evidence:"Technical and biological comparisons are complete. The clinical comparison is missing, and R6 requires all three.",fix:"Add the clinical comparison or remove reliance on predicate data."},
+      {c:5,s:"ok",issue:"Matches the PMS report",src:"R4",loc:"§3",evidence:"Zero serious incidents reported in 2025.",fix:"None needed."},
+      {c:6,s:"ok",issue:"Supported once claim 1 is fixed",src:"R6",loc:"Section 1(a)",evidence:"The benefit-risk conclusion depends on the intended purpose stated in claim 1.",fix:"Re-check after narrowing the indication."}
+    ]
+  }
+};
+const LABEL = {ok:"Supported", warn:"Revise", crit:"Block"};
+let mode = "mlr", sel = null, filt = "all", price = "fixed";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+function ls(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){ return null; } }
+
+function renderSeg(){
+  $("modeSeg").innerHTML = Object.entries(MODES).map(([k,m]) =>
+    `<button type="button" data-m="${k}" aria-pressed="${k===mode}">${esc(m.label)}</button>`).join("");
+  $("modeSeg").querySelectorAll("button").forEach(b => b.onclick = () => { mode=b.dataset.m; sel=null; filt="all"; ls("csd-mode",mode); renderAll(); });
+}
+function counts(m){ const c={ok:0,warn:0,crit:0}; m.claims.forEach(x=>c[x.s]++); return c; }
+function renderSummary(){
+  const m=MODES[mode], c=counts(m);
+  $("summary").innerHTML = `
+    <div><div class="k">Claims checked</div><div class="v">${m.claims.length}</div></div>
+    <div><div class="k">Supported</div><div class="v ok">${c.ok}</div></div>
+    <div><div class="k">Revise</div><div class="v warn">${c.warn}</div></div>
+    <div><div class="k">Block</div><div class="v crit">${c.crit}</div></div>
+    <div><div class="k">Missing elements</div><div class="v crit">${m.missing.length}</div></div>
+    <div><div class="k">Reviewer prep time</div><div class="v">${m.time[0]}h → ${m.time[1]}h</div></div>`;
+}
+function renderProof(){
+  const m=MODES[mode], byC={}; m.claims.forEach(x=>byC[x.c]=x);
+  const paras = m.body.map(p => "<p>" + p.map(seg => {
+    if(typeof seg==="string") return esc(seg);
+    const cl=byC[seg.c];
+    return `<mark class="${cl.s}${sel===seg.c?" on":""}" data-c="${seg.c}" tabindex="0" aria-label="Claim ${seg.c}, ${LABEL[cl.s]}">${esc(seg.t)}<sup>${seg.c}</sup></mark>`;
+  }).join("") + "</p>").join("");
+  $("proof").innerHTML = `<div class="meta">${m.meta.map(esc).map(x=>`<span>${x}</span>`).join("")}</div>
+    <h2>${esc(m.title)}</h2>${paras}
+    <div class="missing"><div class="h">Missing required elements</div><ul>${m.missing.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  $("proof").querySelectorAll("mark").forEach(el => {
+    const go=()=>select(+el.dataset.c, true);
+    el.onclick=go; el.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } };
+  });
+}
+function renderFilters(){
+  const m=MODES[mode], c=counts(m);
+  const opts=[["all","All "+m.claims.length],["crit","Block "+c.crit],["warn","Revise "+c.warn],["ok","Supported "+c.ok]];
+  $("filters").innerHTML = opts.map(([k,l])=>`<button type="button" class="chipbtn" data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join("");
+  $("filters").querySelectorAll("button").forEach(b=>b.onclick=()=>{ filt=b.dataset.f; renderFilters(); renderClaims(); });
+}
+function renderClaims(){
+  const m=MODES[mode];
+  const order={crit:0,warn:1,ok:2};
+  const list=m.claims.filter(x=>filt==="all"||x.s===filt).slice().sort((a,b)=>order[a.s]-order[b.s]||a.c-b.c);
+  $("claims").innerHTML = list.map(x=>{
+    const q=findText(x.c);
+    return `<div class="claim ${x.s}${sel===x.c?" on":""}" data-c="${x.c}" tabindex="0" role="button" aria-expanded="${sel===x.c}">
+      <div class="row1"><span class="num">#${x.c}</span><span class="pill ${x.s}">${LABEL[x.s]}</span><span class="issue">${esc(x.issue)}</span></div>
+      <p class="quote">“${esc(q)}”</p>
+      <div class="detail"><dl>
+        <dt>Source</dt><dd><span class="src">${x.src}</span> ${esc(m.sources[x.src][0])}, ${esc(x.loc)}</dd>
+        <dt>Source says</dt><dd>${esc(x.evidence)}</dd>
+        <dt>Suggested fix</dt><dd>${esc(x.fix)}</dd>
+      </dl></div></div>`;
+  }).join("") || `<p class="hint">No claims in this group.</p>`;
+  $("claims").querySelectorAll(".claim").forEach(el=>{
+    const go=()=>select(+el.dataset.c,false);
+    el.onclick=go; el.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } };
+  });
+}
+function findText(c){ for(const p of MODES[mode].body) for(const s of p) if(typeof s!=="string"&&s.c===c) return s.t; return ""; }
+function select(c, fromDoc){
+  sel = sel===c ? null : c;
+  if(sel && filt!=="all"){ const x=MODES[mode].claims.find(k=>k.c===sel); if(x.s!==filt){ filt="all"; renderFilters(); } }
+  renderProof(); renderClaims();
+  if(sel){
+    const target = fromDoc ? document.querySelector(`.claim[data-c="${sel}"]`) : document.querySelector(`mark[data-c="${sel}"]`);
+    if(target){ const r=target.getBoundingClientRect(); if(r.top<0||r.bottom>window.innerHeight) target.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
+  }
+}
+function renderRefs(){
+  const m=MODES[mode];
+  $("refEyebrow").textContent = m.label + " · " + m.meta[0];
+  $("refTable").innerHTML = `<thead><tr><th>#</th><th>Claim</th><th>Status</th><th>Source</th><th>Location</th><th>Source says</th></tr></thead><tbody>` +
+    m.claims.map(x=>`<tr><td class="mono">${x.c}</td><td style="min-width:220px">${esc(findText(x.c))}</td><td><span class="pill ${x.s}">${LABEL[x.s]}</span></td><td class="mono">${x.src}</td><td class="mono">${esc(x.loc)}</td><td style="min-width:240px">${esc(x.evidence)}</td></tr>`).join("") + "</tbody>";
+  $("srcTable").innerHTML = `<thead><tr><th>ID</th><th>Document</th><th>Type</th><th>Claims citing it</th></tr></thead><tbody>` +
+    Object.entries(m.sources).map(([k,[d,t]])=>{ const n=m.claims.filter(x=>x.src===k).map(x=>"#"+x.c).join(", ")||"—"; return `<tr><td class="mono">${k}</td><td>${esc(d)}</td><td>${esc(t)}</td><td class="mono">${n}</td></tr>`; }).join("") + "</tbody>";
+}
+function packText(){
+  const m=MODES[mode];
+  let t=`REFERENCE PACK: ${m.meta.join(" | ")}\nRulebook: ${m.rule}\n\n`;
+  m.claims.forEach(x=>{ t+=`#${x.c} [${LABEL[x.s]}] ${findText(x.c)}\n   Source: ${x.src} ${m.sources[x.src][0]}, ${x.loc}\n   Source says: ${x.evidence}\n   Fix: ${x.fix}\n\n`; });
+  t+="Missing elements:\n"+m.missing.map(x=>" - "+x).join("\n")+"\n\nSynthetic data, fictional product. Prepared by JD Elder.";
+  return t;
+}
+$("copyBtn").onclick = () => {
+  const txt=packText();
+  const done=msg=>{ $("copyToast").textContent=msg; setTimeout(()=>$("copyToast").textContent="",2500); };
+  try{
+    navigator.clipboard.writeText(txt).then(()=>done("Copied"), ()=>fallback());
+  }catch(e){ fallback(); }
+  function fallback(){
+    const ta=document.createElement("textarea"); ta.value=txt; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta); done(ok?"Copied":"Copy isn't available here. Select the table text instead.");
+  }
+};
+
+/* ---- Margin bridge ---- */
+const fmtM = v => (v<0?"−":"") + "$" + Math.abs(v/1e6).toFixed(1) + "M";
+const fmtD = v => (v>=0?"+":"−") + "$" + Math.abs(v/1e6).toFixed(1) + "M";
+function inputs(){ const g=id=>+$(id).value; return {N:g("n"),H:g("h"),bill:g("bill"),cost:g("cost"),oh:g("oh")*1e6,s:g("s")/100,r:g("r")/100,tool:g("tool"),give:g("give")/100,resell:g("resell")/100}; }
+function model(I){
+  const H2 = I.H*(1-I.s*I.r);
+  const base = {rev:I.N*I.H*I.bill, dc:I.N*I.H*I.cost}; base.e = base.rev-base.dc-I.oh;
+  const freed = I.N*(I.H-H2), Ne = H2>0 ? freed*I.resell/H2 : 0;
+  function scen(p){
+    const rev=(I.N+Ne)*p, dc=(I.N+Ne)*(H2*I.cost+I.tool), e=rev-dc-I.oh;
+    const parts={
+      labor: I.N*(I.H-H2)*I.cost,
+      price: I.N*p - I.N*I.H*I.bill,
+      tool: -I.N*I.tool,
+      resold: Ne*(p-H2*I.cost-I.tool)
+    };
+    return {rev,dc,e,parts};
+  }
+  const pFixed = I.H*I.bill - I.give*(I.H-H2)*I.bill;
+  return {H2, base, hourly:scen(H2*I.bill), fixed:scen(pFixed), Ne};
+}
+function renderMargin(){
+  const I=inputs();
+  $("o-n").textContent=I.N.toLocaleString(); $("o-h").textContent=I.H; $("o-bill").textContent="$"+I.bill; $("o-cost").textContent="$"+I.cost;
+  $("o-oh").textContent="$"+(I.oh/1e6).toFixed(1)+"M"; $("o-s").textContent=Math.round(I.s*100)+"%"; $("o-r").textContent=Math.round(I.r*100)+"%";
+  $("o-tool").textContent="$"+I.tool; $("o-give").textContent=Math.round(I.give*100)+"%"; $("o-resell").textContent=Math.round(I.resell*100)+"%";
+  const M=model(I);
+  const mg = x => x.rev>0 ? (x.e/x.rev*100).toFixed(0)+"% margin" : "—";
+  const dl = x => { const d=x.e-M.base.e; return `<div class="d ${d>=0?"up":"down"}">${fmtD(d)} vs today</div>`; };
+  $("scen").innerHTML = `
+    <div><div class="t">Today</div><div class="e">${fmtM(M.base.e)}</div><div class="m">${mg(M.base)} · ${I.H} hrs each</div></div>
+    <div><div class="t">Pre-check, hourly billing</div><div class="e">${fmtM(M.hourly.e)}</div><div class="m">${mg(M.hourly)} · ${M.H2.toFixed(0)} hrs each</div>${dl(M.hourly)}</div>
+    <div><div class="t">Pre-check, fixed-fee</div><div class="e">${fmtM(M.fixed.e)}</div><div class="m">${mg(M.fixed)} · ${M.H2.toFixed(0)} hrs each</div>${dl(M.fixed)}</div>`;
+  $("priceSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.p===price));
+  drawBridge(M);
+  const dh=M.hourly.e-M.base.e, df=M.fixed.e-M.base.e;
+  $("takeaway").textContent = dh<0 && df>0
+    ? `Billed by the hour, the same time savings cut EBITDA by ${fmtM(-dh)} because the client pays for fewer hours. Priced per deliverable, they add ${fmtM(df)}. The pricing model decides who keeps the savings.`
+    : `Hourly billing changes EBITDA by ${fmtD(dh)}, fixed-fee by ${fmtD(df)}. The pricing model decides how much of the time savings the company keeps.`;
+}
+function drawBridge(M){
+  const S=M[price], P=S.parts;
+  const steps=[
+    {l:"Today",v:M.base.e,total:true},
+    {l:"Labor saved",v:P.labor},
+    {l:price==="hourly"?"Fewer billed hours":"Price given back",v:P.price},
+    {l:"Tool cost",v:P.tool},
+    {l:"Resold capacity",v:P.resold},
+    {l:price==="hourly"?"Hourly":"Fixed-fee",v:S.e,total:true}
+  ];
+  let run=0; const bars=steps.map(s=>{ if(s.total){ const b={...s,a:0,b:s.v}; run=s.v; return b; } const b={...s,a:run,b:run+s.v}; run+=s.v; return b; });
+  const vals=bars.flatMap(b=>[b.a,b.b,0]); let lo=Math.min(...vals), hi=Math.max(...vals); const pad=(hi-lo)*0.12||1; lo-=lo<0?pad:0; hi+=pad;
+  const W=640,Ht=280,L=56,R=12,T=22,B=48, iw=W-L-R, ih=Ht-T-B, bw=iw/bars.length;
+  const y=v=>T+ih-(v-lo)/(hi-lo)*ih;
+  const step=niceStep((hi-lo)/4); const ticks=[]; for(let t=Math.ceil(lo/step)*step;t<=hi;t+=step) ticks.push(t);
+  let g=ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line-soft)"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${fmtM(t)}</text>`).join("");
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-width="1"/>`;
+  bars.forEach((b,i)=>{
+    const x=L+i*bw+bw*0.18, w=bw*0.64, top=y(Math.max(b.a,b.b)), h=Math.max(1,Math.abs(y(b.a)-y(b.b)));
+    const col=b.total?"var(--accent)":(b.v>=0?"var(--ok)":"var(--crit)");
+    g+=`<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${col}" rx="2"/>`;
+    const lab=b.total?fmtM(b.v):(Math.abs(b.v)<5e4?"$0.0M":fmtD(b.v));
+    g+=`<text x="${x+w/2}" y="${top-6}" text-anchor="middle" font-size="11.5" fill="var(--ink)" font-family="var(--f-mono)">${lab}</text>`;
+    const words=b.l.split(" "); const l1=words.slice(0,Math.ceil(words.length/2)).join(" "), l2=words.slice(Math.ceil(words.length/2)).join(" ");
+    g+=`<text x="${x+w/2}" y="${Ht-B+18}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${esc(l1)}</text>`;
+    if(l2) g+=`<text x="${x+w/2}" y="${Ht-B+33}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${esc(l2)}</text>`;
+    if(i<bars.length-1){ const nx=L+(i+1)*bw+bw*0.18; const yy=y(b.total?b.v:b.b); g+=`<line x1="${x+w}" x2="${nx}" y1="${yy}" y2="${yy}" stroke="var(--muted)" stroke-dasharray="2 3"/>`; }
+  });
+  $("bridge").innerHTML=`<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="EBITDA bridge from today to ${price==="hourly"?"hourly billing":"fixed-fee"} with the pre-check" font-family="var(--f-ui)">${g}</svg>`;
+}
+function niceStep(x){ const p=Math.pow(10,Math.floor(Math.log10(Math.max(x,1)))); const n=x/p; return (n<=1?1:n<=2?2:n<=5?5:10)*p; }
+["n","h","bill","cost","oh","s","r","tool","give","resell"].forEach(id=>$(id).addEventListener("input",renderMargin));
+$("priceSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ price=b.dataset.p; renderMargin(); });
+
+/* ---- Where it applies ---- */
+const FIT=[
+  ["Pharma commercialization and HCP marketing","Medical, legal and regulatory review","Emails, detail aids, web pages, social posts","Numbers that don't match the label, off-label claims, comparative claims, missing safety information"],
+  ["Medical communications and medical education","Publication and accredited education rules","Manuscripts, slide decks, advisory board summaries","Citation errors, unbalanced conclusions, missing disclosures"],
+  ["Clinical research review","21 CFR 50 and 45 CFR 46","Consent forms, protocol amendments, recruitment ads","Missing required elements, risk language, reading level"],
+  ["Medtech regulatory and quality consulting","EU MDR and FDA submissions","Technical files, clinical evaluation reports","Claims wider than the intended purpose, data mismatches, equivalence gaps"],
+  ["Revenue cycle appeals","Payer policy and the medical record","Appeal letters for denied claims","Arguments the record doesn't support, missing policy citations"]
+];
+$("fitTable").innerHTML=`<thead><tr><th>Business type</th><th>Rulebook</th><th>Documents checked</th><th>What the check catches</th></tr></thead><tbody>`+FIT.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' style="font-weight:600;min-width:180px"':''}>${esc(c)}</td>`).join("")}</tr>`).join("")+"</tbody>";
+
+/* ---- Routing ---- */
+const VIEWS=["review","references","margin","portfolio"];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"review";
+  VIEWS.forEach(k=>$("v-"+k).hidden=k!==v);
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.toggleAttribute("aria-current",false)||(a.dataset.view===v&&a.setAttribute("aria-current","page")));
+  $("rulebar").hidden = !(v==="review"||v==="references");
+}
+function renderAll(){ renderSeg(); renderSummary(); renderProof(); renderFilters(); renderClaims(); renderRefs(); }
+const saved=ls("csd-mode"); if(saved&&MODES[saved]) mode=saved;
+sel=1;
+renderAll(); renderMargin(); route();
+window.addEventListener("hashchange",route);
+</script>
+
+</body></html>

@@ -1,0 +1,386 @@
+<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fee &amp; Waterfall Check</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@600;700&display=swap">
+<style>
+/* Concept: the fund controller's pre-send check. Recompute every fee and the waterfall from the LPA's own terms,
+   set the administrator's figures beside them, and list only the differences. Same system as the other Linden betas:
+   blue = LP / recomputed, orange = GP, status colors only for state, always with an icon and a word. */
+:root{
+  --bg:#f6f6f4; --surface:#fcfcfb; --raised:#fff; --ink:#111315; --ink2:#52514e; --muted:#6f6d67; --axis:#898781;
+  --line:#e1e0d9; --line2:#c3c2b7; --accent:#256abf; --accent-ink:#fff; --accent-soft:#e6f0fc;
+  --s1:#2a78d6; --s1b:#86b6ef; --s1c:#184f95; --s2:#eb6834; --s2b:#f3a07c;
+  --good:#0a6b0a; --good-bg:#e4f3e4; --warn:#7a4f00; --warn-bg:#fdf1d3; --crit:#b02a2a; --crit-bg:#fbe5e3;
+  --f-head:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198; --axis:#898781;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --s1:#3987e5; --s1b:#1c5cab; --s1c:#86b6ef; --s2:#d95926; --s2b:#8a3a18;
+  --good:#5fd35f; --good-bg:#12301a; --warn:#f0b948; --warn-bg:#33270b; --crit:#f08a85; --crit-bg:#3a1816; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d0d0d; --surface:#1a1a19; --raised:#222220; --ink:#f0efec; --ink2:#c3c2b7; --muted:#a3a198; --axis:#898781;
+  --line:#2c2c2a; --line2:#383835; --accent:#6da7ec; --accent-ink:#0d0d0d; --accent-soft:#16263a;
+  --s1:#3987e5; --s1b:#1c5cab; --s1c:#86b6ef; --s2:#d95926; --s2b:#8a3a18;
+  --good:#5fd35f; --good-bg:#12301a; --warn:#f0b948; --warn-bg:#33270b; --crit:#f08a85; --crit-bg:#3a1816; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);margin:0;padding-block:0 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px;line-height:1.15;font-weight:700} h2{font-size:18px;font-weight:600} h3{font-size:14px;font-weight:600}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1360px;margin:0 auto}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:500}
+header{padding:28px 0 14px;display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between;align-items:flex-end}
+header p{margin:6px 0 0;color:var(--ink2);max-width:74ch}
+.banner{background:var(--warn-bg);color:var(--warn);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12.5px;margin-bottom:14px}
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;color:var(--ink2);font-weight:500;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+section[hidden]{display:none!important}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.hint{font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-family:var(--f-head);font-size:24px;font-weight:600;line-height:1.2;margin-top:2px} .kpi .s{font-size:12px;color:var(--ink2)}
+.kpi.bad .v{color:var(--crit)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right} td.nw{white-space:nowrap}
+tfoot td{font-weight:600;border-top:1px solid var(--line2);border-bottom:0}
+tr.diff td{background:var(--crit-bg)}
+.sub{display:block;color:var(--muted);font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:500;white-space:nowrap}
+.st-good{background:var(--good-bg);color:var(--good)} .st-warn{background:var(--warn-bg);color:var(--warn)} .st-crit{background:var(--crit-bg);color:var(--crit)} .st-off{background:var(--line);color:var(--muted)}
+.btn{background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:500;font-size:13px}
+.btn:hover{border-color:var(--ink2)} .btn.small{padding:4px 9px;font-size:12px}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.find{border:1px solid var(--line);border-left:3px solid var(--crit);border-radius:6px;padding:12px 14px;margin:10px 0;display:grid;gap:4px}
+.find.warn{border-left-color:var(--warn)}
+.find .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:baseline}
+.find b.t{font-family:var(--f-head);font-size:15px;font-weight:600}
+.find .amt{font-family:var(--f-mono);font-weight:500;color:var(--crit);white-space:nowrap}
+.find .fix{color:var(--ink2);font-size:13px}
+.find .src{font-size:12px;color:var(--muted)}
+.memo{background:var(--raised);border:1px solid var(--line2);border-radius:6px;padding:12px 14px;font-size:13px;white-space:pre-wrap;line-height:1.55;max-height:420px;overflow:auto}
+.chart{position:relative} .chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px} .legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.slider{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 4px}
+.slider input{flex:1;min-width:200px;accent-color:var(--accent)}
+.slider b{font-family:var(--f-mono);font-weight:500;font-size:15px}
+.tip{position:absolute;pointer-events:none;background:var(--raised);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:5;min-width:190px}
+.tip .t{font-weight:600;margin-bottom:3px}.tip .r{display:flex;justify-content:space-between;gap:14px}
+ul.clean{margin:6px 0;padding-left:18px} ul.clean li{margin:3px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.step{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.step b{display:block;font-family:var(--f-head);margin-bottom:2px}.step small{color:var(--ink2);display:block}
+.step.mock{border-style:dashed}
+.tag{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.tag.real{color:var(--good)} .tag.mockt{color:var(--warn)}
+details>summary{cursor:pointer;font-family:var(--f-head);font-weight:600;font-size:16px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;z-index:50}
+footer{color:var(--muted);font-size:12px;margin-top:24px;max-width:90ch}
+@media (max-width:560px){h1{font-size:22px}}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Beta · fund finance</div>
+    <h1>Management fee and waterfall check</h1>
+    <p>Recomputes fees, offsets and carry from the LPA and lists where the administrator differs.</p>
+  </div>
+  <div class="hint num">Model Fund (synthetic) · draft Q4 2026 fee notice and Q3 2026 LP report · demo date Oct 15</div>
+</header>
+<div class="banner" role="note"><b>Synthetic data.</b> Model Fund and its LPA are invented; figures tie to the Fund Metrics Hub.</div>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="t-sum" aria-selected="true" aria-controls="p-sum">Exceptions</button>
+  <button role="tab" id="t-fee" aria-selected="false" aria-controls="p-fee">Management fees</button>
+  <button role="tab" id="t-wf" aria-selected="false" aria-controls="p-wf">Waterfall</button>
+</nav>
+
+<section id="p-sum" role="tabpanel" aria-labelledby="t-sum">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="card">
+      <h2>What to fix before anything goes out</h2>
+      <p class="hint" style="margin:2px 0 0">Every figure is recomputed in code from the LPA.</p>
+      <div id="finds"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h2>Note to the administrator</h2><button class="btn small" id="copynote" type="button">Copy note</button></div>
+      <p class="hint" style="margin:2px 0 8px">Drafted from the exceptions. The fund controller reviews and sends it.</p>
+      <div class="memo" id="note"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><details><summary>All 12 checks, and the LPA terms they use</summary><div class="tablewrap" id="checks" style="margin-top:10px"></div><h3 style="margin-top:14px">LPA terms</h3><p class="hint" style="margin:2px 0 6px">Extracted once from the LPA and side letters, then confirmed by the fund controller and counsel.</p><div class="tablewrap" id="terms"></div></details></div>
+</section>
+
+<section id="p-fee" role="tabpanel" aria-labelledby="t-fee" hidden>
+  <div class="card" style="margin-bottom:14px">
+    <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between">
+      <div><h2>Management fee by LP</h2><p class="hint" style="margin:2px 0 0">2.0% a year of commitments, billed quarterly in advance, less each LP's share of the fee offset. $ thousands.</p></div>
+      <div class="btns" id="qsel" role="group" aria-label="Quarter"></div>
+    </div>
+  </div>
+  <div class="kpis" id="feekpis"></div>
+  <div class="card">
+    <div class="tablewrap" id="feetbl"></div>
+    <p class="hint" style="margin-top:8px">Offset shares are allocated pro rata to fee-paying commitments. Rows that differ from the administrator are shaded. Totals may not add because of rounding.</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>All quarters this year</h2>
+    <div class="tablewrap" id="qtbl" style="margin-top:8px"></div>
+  </div>
+</section>
+
+
+<section id="p-wf" role="tabpanel" aria-labelledby="t-wf" hidden>
+  <div class="card">
+    <h2>Accrued carried interest at a hypothetical liquidation</h2>
+    <p class="hint" style="margin:2px 0 0">Whole-fund waterfall under LPA §9.1: return of all contributed capital, an 8% preferred return compounded annually, a 100% GP catch-up to 20% of profits, then 80/20. Move the fund value to see how each tier fills.</p>
+    <div class="slider"><label for="val" style="font-weight:500">Fund value at liquidation ($M)</label><input type="range" id="val" min="450" max="1100" step="0.1" value="750.3"><b id="val-v">$750.3M</b><button class="btn small" id="val-reset" type="button">Q3 marks</button></div>
+    <p class="hint" style="margin:0">Q3 2026 fair value is $750.3M, from the Fund Metrics Hub.</p>
+  </div>
+  <div class="kpis" id="wfkpis" style="margin-top:14px"></div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Where the value goes, per LPA</h2>
+      <div class="legend"><span><i style="background:var(--s1c)"></i>LP: return of capital</span><span><i style="background:var(--s1)"></i>LP: preferred return</span><span><i style="background:var(--s2)"></i>GP: catch-up</span><span><i style="background:var(--s1b)"></i>LP: 80% split</span><span><i style="background:var(--s2b)"></i>GP: 20% split</span></div>
+      <div class="chart" id="tierbar"></div>
+      <div class="tablewrap" id="tiertbl" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>GP carry across fund values</h2>
+      <p class="hint" style="margin:2px 0 4px">The administrator returns only invested capital before carry, leaving out $50.0M of fees and expenses that LPs also contributed. Carry starts earlier and stays $10.0M higher once the catch-up is complete.</p>
+      <div class="legend"><span><i style="background:var(--s1);height:3px"></i>Per LPA</span><span><i style="background:var(--s2);height:3px"></i>Administrator's method</span><span class="hint">│ selected value</span></div>
+      <div class="chart" id="curve"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Capital contributed, and the preferred return on it</h2>
+    <div class="tablewrap" id="contrib" style="margin-top:8px"></div>
+    <p class="hint" style="margin-top:8px">Contributions are dated mid-year; the preferred return compounds annually to the valuation date, Sep 30, 2026.</p>
+  </div>
+</section>
+
+
+<footer>Fee &amp; Waterfall Check Beta · prepared by JD Elder · synthetic fund and terms to show the workflow. Not a description of any real fund's LPA. Companion to the Fund Metrics Hub and Portfolio Close betas. · <a href="../" style="color:inherit">Part of Linden AI &amp; Data Tools</a></footer>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2200)}
+function copyText(txt,ok){const fb=()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand("copy")}catch(e){}ta.remove();toast(r?ok:"Select the text and copy it manually")};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast(ok)).catch(fb);else fb()}
+const K=v=>"$"+Math.round(v).toLocaleString("en-US")+"K";
+const KS=v=>(v>0.5?"+":v<-0.5?"−":"")+"$"+Math.round(Math.abs(v)).toLocaleString("en-US")+"K";
+const M=v=>"$"+v.toFixed(1)+"M";
+
+/* ---------- terms (as confirmed) ---------- */
+const T={rate:2.0,offPct:100,pref:0.08,catchup:1.0,carry:0.20,ipEnd:"Jan 31, 2028",orgCap:1500,orgSpent:1380};
+const LPS=[
+ {n:"Pension A",t:"Public pension",c:120},
+ {n:"Pension B",t:"Public pension",c:80,side:{rate:1.75,fromQ:2,label:"1.75% from Jul 1, 2026 (MFN election)"}},
+ {n:"Endowment C",t:"University endowment",c:60},
+ {n:"Insurance D",t:"Insurance company",c:90},
+ {n:"Sovereign E",t:"Sovereign wealth fund",c:100},
+ {n:"Fund of funds F",t:"Fund of funds",c:70},
+ {n:"Foundation G",t:"Foundation",c:40},
+ {n:"Family office H",t:"Family office",c:25},
+ {n:"Other LPs",t:"52 smaller investors, pooled",c:52},
+ {n:"GP commitment",t:"General partner",c:13,gp:true}
+];
+const FEEPAY=LPS.filter(l=>!l.gp).reduce((a,l)=>a+l.c,0);
+const Q=["Q1 2026","Q2 2026","Q3 2026","Q4 2026"],QPREV=["Q4 2025","Q1 2026","Q2 2026","Q3 2026"];
+const QSTAT=["Billed","Billed","Billed","Draft, not sent"];
+/* ---------- fee ledger ($K) ---------- */
+const MON=[["Aspen",75],["Cypress",60],["Fir",50],["Hawthorn",60],["Juniper",50]];
+const LED=[];
+QPREV.forEach(q=>{MON.forEach(m=>LED.push({q,co:m[0],type:"Monitoring fee",amt:m[1],adm:true}));LED.push({q,co:"Birch",type:"Director fees",amt:20,adm:true})});
+LED.push({q:"Q1 2026",co:"Ivy",type:"Transaction fee at closing",amt:700,adm:true,date:"Jan 2026"});
+LED.push({q:"Q3 2026",co:"Juniper",type:"Refinancing fee",amt:410,adm:false,date:"Aug 2026"});
+const offLPA=qi=>LED.filter(x=>x.q===QPREV[qi]).reduce((a,x)=>a+x.amt,0)*T.offPct/100;
+const offADM=qi=>LED.filter(x=>x.q===QPREV[qi]&&x.adm).reduce((a,x)=>a+x.amt,0);
+function rateLPA(l,qi){if(l.gp)return 0;return l.side&&qi>=l.side.fromQ?l.side.rate:T.rate}
+function rateADM(l){return l.gp?0:T.rate}
+function feeRows(qi){
+  const oL=offLPA(qi),oA=offADM(qi);
+  return LPS.map(l=>{const gL=l.c*1000*rateLPA(l,qi)/100/4,gA=l.c*1000*rateADM(l)/100/4,sh=l.gp?0:l.c/FEEPAY;
+    const nL=gL-oL*sh,nA=gA-oA*sh;return{l,rL:rateLPA(l,qi),rA:rateADM(l),gL,gA,oL:oL*sh,oA:oA*sh,nL,nA,d:nA-nL}});
+}
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const QT=Q.map((q,qi)=>{const r=feeRows(qi);return{q,qi,gL:sum(r,x=>x.gL),gA:sum(r,x=>x.gA),oL:offLPA(qi),oA:offADM(qi),nL:sum(r,x=>x.nL),nA:sum(r,x=>x.nA),rows:r}});
+QT.forEach(x=>x.d=x.nA-x.nL);
+
+/* ---------- waterfall ($M) ---------- */
+const CON=[{y:"2023",amt:180,t:3.25},{y:"2024",amt:170,t:2.25},{y:"2025",amt:120,t:1.25},{y:"2026",amt:68,t:0.25}];
+const CONTRIB=sum(CON,c=>c.amt),INVESTED=488.0,FEESEXP=CONTRIB-INVESTED;
+function waterfall(V,base){
+  const roc=sum(base,c=>c.amt),pref=sum(base,c=>c.amt*(Math.pow(1+T.pref,c.t)-1));
+  let rem=V;const r1=Math.min(rem,roc);rem-=r1;const p=Math.min(rem,pref);rem-=p;
+  const cuT=pref*T.carry/(1-T.carry);const cu=Math.min(rem,cuT*T.catchup);rem-=cu;
+  const lp80=rem*(1-T.carry),gp20=rem*T.carry;
+  return{V,roc,pref,r1,p,cu,lp80,gp20,carry:cu+gp20,lp:r1+p+lp80};
+}
+const BASE_LPA=CON,BASE_ADM=CON.map(c=>({y:c.y,t:c.t,amt:c.amt*INVESTED/CONTRIB}));
+const V0=750.3;
+const W0=waterfall(V0,BASE_LPA),WA0=waterfall(V0,BASE_ADM);
+
+/* ---------- summary ---------- */
+const q4=QT[3],q3=QT[2];
+const pbQ3=q3.rows.find(r=>r.l.n==="Pension B"),pbQ4=q4.rows.find(r=>r.l.n==="Pension B");
+const sideDiff=(pbQ4.gA-pbQ4.gL);
+const missOff=LED.filter(x=>!x.adm);
+const FINDS=[
+ {sev:"crit",t:"Q4 2026 fee notice is overstated",amt:KS(q4.d),
+  body:`The draft bills ${K(q4.nA)}; the LPA gives ${K(q4.nL)}. Two causes: the ${missOff[0].co} ${missOff[0].type.toLowerCase()} of ${K(missOff[0].amt)} received in ${missOff[0].date} is missing from the offset, and Pension B is billed at 2.0% instead of its 1.75% side-letter rate (${K(sideDiff)} a quarter).`,
+  fix:"Correct the offset and Pension B's rate before the notice goes out.",src:"LPA §8.3 · Pension B side letter §2"},
+ {sev:"crit",t:"Pension B was overbilled for Q3 2026",amt:KS(q3.d),
+  body:`Pension B's MFN election took effect Jul 1, 2026, but Q3 was billed at 2.0% on its $80M commitment.`,
+  fix:`Credit ${K(pbQ3.d)} to Pension B on the Q4 notice and confirm the rate is set for future quarters.`,src:"Pension B side letter §2 · MFN election, Jun 2026"},
+ {sev:"crit",t:"Accrued carry in the Q3 LP report draft is overstated",amt:"+"+M(WA0.carry-W0.carry),
+  body:`At the Q3 value of ${M(V0)}, the administrator shows ${M(WA0.carry)} of accrued carry; the LPA gives ${M(W0.carry)}. The administrator returns ${M(INVESTED)} of invested capital before carry, but LPs contributed ${M(CONTRIB)}, including ${M(FEESEXP)} of fees and expenses.`,
+  fix:`Restate accrued carry to ${M(W0.carry)}; LP net asset value rises by the same ${M(WA0.carry-W0.carry)}.`,src:"LPA §9.1(a)"}
+];
+FINDS[0].line="Missing "+K(missOff[0].amt)+" "+missOff[0].co+" fee in the offset, and Pension B billed at 2.0% instead of 1.75%.";
+FINDS[1].line="Pension B's 1.75% rate took effect Jul 1, 2026; credit "+K(pbQ3.d)+" on the Q4 notice.";
+FINDS[2].line="Carry should return all "+M(CONTRIB)+" contributed, not "+M(INVESTED)+" invested; restate to "+M(W0.carry)+".";
+const CHECKS=[
+ ["Fee rate and base during the investment period","2.0% a year of commitments","pass","§8.1(a)"],
+ ["Step-down after the investment period","Not until after "+T.ipEnd,"pass","§2.4, §8.1(b)"],
+ ["GP commitment excluded from fees","$13M commitment billed $0","pass","§8.1(d)"],
+ ["Side-letter fee rates applied","Pension B billed at 2.0% in Q3 and Q4","fail","Side letter §2"],
+ ["Every portfolio company fee offset","Juniper refinancing fee missing from Q4","fail","§8.3"],
+ ["Offset percentage","100% applied","pass","§8.3"],
+ ["Organizational expense cap",K(T.orgSpent)+" spent against a "+K(T.orgCap)+" cap","pass","§8.4"],
+ ["Fees billed quarterly in advance","Q1 to Q3 billed on the first day of the quarter","pass","§8.1(a)"],
+ ["Capital returned before carry includes fees and expenses","Administrator uses "+M(INVESTED)+" invested, not "+M(CONTRIB)+" contributed","fail","§9.1(a)"],
+ ["Preferred return 8%, compounded annually","Matches","pass","§9.1(b)"],
+ ["GP catch-up 100% to 20% of profits","Matches","pass","§9.1(c)"],
+ ["Carried interest 20%","Matches","pass","§9.1(d)"]
+];
+function drawSum(){
+  const passed=CHECKS.filter(c=>c[2]==="pass").length;
+  $("#kpis").innerHTML=[
+   ["Q4 2026 fee notice, overstated by",KS(q4.d),K(q4.nA)+" drafted vs "+K(q4.nL)+" per LPA",true],
+   ["Q3 2026 already billed, overbilled by",KS(q3.d),"Pension B side letter",true],
+   ["Accrued carry, Q3 report draft","+"+M(WA0.carry-W0.carry),M(WA0.carry)+" vs "+M(W0.carry)+" per LPA",true],
+   ["Checks passed",passed+" of "+CHECKS.length,"3 differences to correct",false]
+  ].map(k=>`<div class="kpi${k[3]?" bad":""}"><div class="l">${k[0]}</div><div class="v num">${k[1]}</div><div class="s">${esc(k[2])}</div></div>`).join("");
+  $("#finds").innerHTML=FINDS.map((f,i)=>`<div class="find"><div class="top"><b class="t">${i+1}. ${esc(f.t)}</b><span class="amt">${esc(f.amt)}</span></div><div class="fix">${esc(f.line)}</div><div class="src">Source: ${esc(f.src)}</div></div>`).join("");
+  $("#checks").innerHTML=`<table><thead><tr><th>Check</th><th>What the page found</th><th>Result</th><th>LPA</th></tr></thead><tbody>${CHECKS.map(c=>`<tr><td>${esc(c[0])}</td><td class="hint" style="font-size:13px">${esc(c[1])}</td><td>${c[2]==="pass"?'<span class="pill st-good">✓ Pass</span>':'<span class="pill st-crit">▲ Difference</span>'}</td><td class="num nw hint">${esc(c[3])}</td></tr>`).join("")}</tbody></table>`;
+  $("#note").textContent=noteText();
+}
+function noteText(){
+  return ["Model Fund · corrections before the Q4 2026 fee notice and the Q3 2026 LP report (synthetic)","",
+   "1. Q4 fee offset (LPA §8.3). The "+missOff[0].co+" "+missOff[0].type.toLowerCase()+" of "+K(missOff[0].amt)+" received in "+missOff[0].date+" is missing. The Q4 offset should be "+K(q4.oL)+", not "+K(q4.oA)+".",
+   "2. Pension B side letter (§2, MFN election effective Jul 1, 2026). Pension B's rate is 1.75%, not 2.0%. Q3 was overbilled by "+K(pbQ3.d)+"; please credit it on the Q4 notice and bill Q4 at 1.75%.",
+   "   With items 1 and 2, the Q4 notice totals "+K(q4.nL)+" before the Pension B credit, against "+K(q4.nA)+" in the draft.",
+   "3. Accrued carried interest in the Q3 report draft (LPA §9.1(a)). Return of capital should use all contributed capital, "+M(CONTRIB)+" including "+M(FEESEXP)+" of fees and expenses, not "+M(INVESTED)+" invested. At "+M(V0)+", accrued carry is "+M(W0.carry)+", not "+M(WA0.carry)+".",
+   "","Recomputed figures by LP and quarter are attached. Happy to walk through any of them."].join("\n");
+}
+$("#copynote").addEventListener("click",()=>copyText(noteText(),"Note copied"));
+
+/* ---------- fees ---------- */
+let QI=3;
+$("#qsel").innerHTML=Q.map((q,i)=>`<button class="btn small" type="button" data-i="${i}" aria-pressed="${i===QI}">${q}</button>`).join("");
+$("#qsel").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{QI=+b.dataset.i;$("#qsel").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.i===QI));drawFee()}));
+function drawFee(){
+  const x=QT[QI];
+  $("#feekpis").innerHTML=[["Gross fee per LPA",K(x.gL),Q[QI]+" · "+QSTAT[QI]],["Offset per LPA",K(x.oL),"fees received in "+QPREV[QI]],["Net fee per LPA",K(x.nL),"what LPs should be billed"],["Administrator's net fee",K(x.nA),Math.abs(x.d)<1?"matches":KS(x.d)+" vs LPA",Math.abs(x.d)>=1]]
+   .map(k=>`<div class="kpi${k[3]?" bad":""}"><div class="l">${k[0]}</div><div class="v num">${k[1]}</div><div class="s">${esc(k[2])}</div></div>`).join("");
+  $("#feetbl").innerHTML=`<table><thead><tr><th>LP</th><th class="r">Commitment</th><th class="r">Rate</th><th class="r">Gross</th><th class="r">Offset share</th><th class="r">Net per LPA</th><th class="r">Administrator</th><th class="r">Difference</th></tr></thead><tbody>${x.rows.map(r=>{const bad=Math.abs(r.d)>=1;
+    return `<tr class="${bad?"diff":""}"><td class="nw">${esc(r.l.n)}<span class="sub">${esc(r.l.t)}${r.l.side?" · side letter":""}</span></td><td class="r num">$${r.l.c}M</td><td class="r num">${r.rL.toFixed(2)}%${r.rA!==r.rL?`<span class="sub">admin ${r.rA.toFixed(2)}%</span>`:""}</td><td class="r num">${K(r.gL)}</td><td class="r num">${r.l.gp?"–":"−"+K(r.oL).slice(1)}</td><td class="r num">${K(r.nL)}</td><td class="r num">${K(r.nA)}</td><td class="r num">${bad?`<span class="pill st-crit">▲ ${KS(r.d)}</span>`:'<span class="hint">–</span>'}</td></tr>`}).join("")}</tbody><tfoot><tr><td>Model Fund</td><td class="r num">$${LPS.reduce((a,l)=>a+l.c,0)}M</td><td></td><td class="r num">${K(x.gL)}</td><td class="r num">−${K(x.oL).slice(1)}</td><td class="r num">${K(x.nL)}</td><td class="r num">${K(x.nA)}</td><td class="r num">${Math.abs(x.d)>=1?KS(x.d):"–"}</td></tr></tfoot></table>`;
+  $("#qtbl").innerHTML=`<table><thead><tr><th>Quarter</th><th>Status</th><th class="r">Gross per LPA</th><th class="r">Offset per LPA</th><th class="r">Net per LPA</th><th class="r">Administrator</th><th class="r">Difference</th><th>Cause</th></tr></thead><tbody>${QT.map(q=>{const bad=Math.abs(q.d)>=1;const cause=[];if(Math.abs(q.gA-q.gL)>=1)cause.push("side-letter rate");if(Math.abs(q.oA-q.oL)>=1)cause.push("missing offset");
+    return `<tr><td class="nw">${q.q}</td><td>${QSTAT[q.qi]==="Billed"?'<span class="pill st-off">Billed</span>':'<span class="pill st-warn">! Draft</span>'}</td><td class="r num">${K(q.gL)}</td><td class="r num">${K(q.oL)}</td><td class="r num">${K(q.nL)}</td><td class="r num">${K(q.nA)}</td><td class="r num">${bad?`<span class="pill st-crit">▲ ${KS(q.d)}</span>`:'<span class="pill st-good">✓ Matches</span>'}</td><td class="hint">${cause.join(", ")||"–"}</td></tr>`}).join("")}</tbody></table>`;
+}
+
+/* ---------- offsets ---------- */
+function drawOff(){
+  const rows=LED.slice().sort((a,b)=>QPREV.indexOf(b.q)-QPREV.indexOf(a.q)||b.amt-a.amt);
+  $("#ledger").innerHTML=`<table><thead><tr><th>Received</th><th>Company</th><th>Type</th><th class="r">Amount</th><th>Offsets</th><th>Administrator</th></tr></thead><tbody>${rows.map(x=>`<tr class="${x.adm?"":"diff"}"><td class="nw">${x.q}</td><td>${esc(x.co)}</td><td>${esc(x.type)}</td><td class="r num">${K(x.amt)}</td><td class="nw">${Q[QPREV.indexOf(x.q)]}</td><td>${x.adm?'<span class="pill st-good">✓ Included</span>':'<span class="pill st-crit">▲ Missing</span>'}</td></tr>`).join("")}</tbody></table>`;
+  const W=460,rh=48,m={l:80,r:70,t:6,b:24},H=m.t+m.b+Q.length*rh,mx=Math.max(...QT.map(q=>q.oL))*1.08,x=v=>m.l+v/mx*(W-m.l-m.r);
+  let g="";[0,250,500,750,1000].forEach(v=>{if(v<=mx)g+=`<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/><text x="${x(v)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--axis)">$${v}K</text>`});
+  QT.forEach((q,i)=>{const y=m.t+i*rh+6;g+=`<text x="${m.l-10}" y="${y+18}" text-anchor="end" font-size="12.5" fill="var(--ink2)">${q.q.replace(" 20"," ")}</text>`;
+    g+=`<rect x="${m.l}" y="${y}" width="${Math.max(2,x(q.oL)-m.l)}" height="15" rx="3" fill="var(--s1)"/><text x="${x(q.oL)+6}" y="${y+12}" font-size="11.5" fill="var(--ink2)" class="num">${K(q.oL)}</text>`;
+    g+=`<rect x="${m.l}" y="${y+19}" width="${Math.max(2,x(q.oA)-m.l)}" height="15" rx="3" fill="var(--line2)"/><text x="${x(q.oA)+6}" y="${y+31}" font-size="11.5" fill="${Math.abs(q.oA-q.oL)>=1?"var(--crit)":"var(--ink2)"}" class="num">${K(q.oA)}${Math.abs(q.oA-q.oL)>=1?" ▲":""}</text>`});
+  $("#offchart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fee offset per LPA and per administrator by quarter">${g}</svg>`;
+  $("#offtbl").innerHTML=`<table><thead><tr><th>Fee quarter</th><th class="r">Per LPA</th><th class="r">Administrator</th><th class="r">Missing</th></tr></thead><tbody>${QT.map(q=>`<tr><td>${q.q}</td><td class="r num">${K(q.oL)}</td><td class="r num">${K(q.oA)}</td><td class="r num">${Math.abs(q.oL-q.oA)>=1?`<span class="pill st-crit">▲ ${K(q.oL-q.oA)}</span>`:"–"}</td></tr>`).join("")}</tbody></table>`;
+}
+
+/* ---------- waterfall ---------- */
+let V=V0;
+function drawWF(){
+  const w=waterfall(V,BASE_LPA),a=waterfall(V,BASE_ADM);
+  $("#val-v").textContent=M(V);
+  $("#wfkpis").innerHTML=[["GP carry per LPA",M(w.carry),(w.carry>0?(w.carry/Math.max(1e-9,V-CONTRIB)*100).toFixed(1)+"% of profit":"below the hurdle")],["Administrator's method",M(a.carry),Math.abs(a.carry-w.carry)<0.05?"matches":("+"+M(a.carry-w.carry)+" vs LPA"),Math.abs(a.carry-w.carry)>=0.05],["LP share per LPA",M(w.lp),"of "+M(V)],["Hurdle to start carry",M(w.roc+w.pref),"capital plus preferred return"]]
+   .map(k=>`<div class="kpi${k[3]?" bad":""}"><div class="l">${k[0]}</div><div class="v num">${k[1]}</div><div class="s">${esc(k[2])}</div></div>`).join("");
+  const tiers=[["LP: return of capital",w.r1,"var(--s1c)","§9.1(a)"],["LP: preferred return",w.p,"var(--s1)","§9.1(b)"],["GP: catch-up",w.cu,"var(--s2)","§9.1(c)"],["LP: 80% split",w.lp80,"var(--s1b)","§9.1(d)"],["GP: 20% split",w.gp20,"var(--s2b)","§9.1(d)"]];
+  const Wd=560,H=56,ml=4,mr=4,x=v=>ml+v/V*(Wd-ml-mr);let g="",cx=0;
+  tiers.forEach(t=>{if(t[1]>0.001){g+=`<rect x="${x(cx)}" y="8" width="${Math.max(1,x(cx+t[1])-x(cx)-1)}" height="28" fill="${t[2]}" rx="2"><title>${t[0]}: ${M(t[1])}</title></rect>`;cx+=t[1]}});
+  g+=`<text x="${ml}" y="52" font-size="10.5" fill="var(--axis)">$0</text><text x="${Wd-mr}" y="52" text-anchor="end" font-size="10.5" fill="var(--axis)">${M(V)}</text>`;
+  $("#tierbar").innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Fund value split across waterfall tiers">${g}</svg>`;
+  $("#tiertbl").innerHTML=`<table><thead><tr><th>Tier</th><th class="r">Per LPA</th><th class="r">Administrator</th><th>LPA</th></tr></thead><tbody>${tiers.map((t,i)=>{const av=[a.r1,a.p,a.cu,a.lp80,a.gp20][i],bad=Math.abs(av-t[1])>=0.05;return `<tr><td class="nw"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${t[2]};margin-right:6px"></i>${t[0]}</td><td class="r num">${M(t[1])}</td><td class="r num">${bad?`<span style="color:var(--crit)">${M(av)}</span>`:M(av)}</td><td class="num hint">${t[3]}</td></tr>`}).join("")}</tbody><tfoot><tr><td>GP carried interest</td><td class="r num">${M(w.carry)}</td><td class="r num">${M(a.carry)}</td><td></td></tr></tfoot></table>`;
+  drawCurve();
+}
+function drawCurve(){
+  const Wd=560,Ht=300,m={l:52,r:30,t:14,b:36},lo=450,hi=1100,ymax=130;
+  const x=v=>m.l+(v-lo)/(hi-lo)*(Wd-m.l-m.r),y=v=>Ht-m.b-v/ymax*(Ht-m.t-m.b);
+  let g="";for(let v=0;v<=ymax;v+=25)g+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--axis)">$${v}M</text>`;
+  for(let v=500;v<=hi;v+=100)g+=`<text x="${x(v)}" y="${Ht-m.b+16}" text-anchor="middle" font-size="10.5" fill="var(--axis)">$${v}M</text>`;
+  g+=`<text x="${(m.l+Wd-m.r)/2}" y="${Ht-4}" text-anchor="middle" font-size="11.5" fill="var(--muted)">Fund value at liquidation</text>`;
+  const ptsL=[],ptsA=[];for(let v=lo;v<=hi+0.01;v+=2.5){ptsL.push([x(v),y(waterfall(v,BASE_LPA).carry)]);ptsA.push([x(v),y(waterfall(v,BASE_ADM).carry)])}
+  g+=`<polyline points="${ptsA.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--s2)" stroke-width="2.25"/>`;
+  g+=`<polyline points="${ptsL.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--s1)" stroke-width="2.25"/>`;
+  const wl=waterfall(V,BASE_LPA).carry,wa=waterfall(V,BASE_ADM).carry;
+  g+=`<line x1="${x(V)}" x2="${x(V)}" y1="${m.t}" y2="${Ht-m.b}" stroke="var(--ink2)" stroke-dasharray="3 3"/>`;
+  g+=`<circle cx="${x(V)}" cy="${y(wa)}" r="4.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><circle cx="${x(V)}" cy="${y(wl)}" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`;
+  const right=x(V)>Wd-150;g+=`<text x="${x(V)+(right?-8:8)}" y="${m.t+12}" text-anchor="${right?"end":"start"}" font-size="11.5" fill="var(--ink)" class="num">${M(V)}: ${M(wl)} vs ${M(wa)}</text>`;
+  $("#curve").innerHTML=`<svg viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="GP carried interest by fund value, per LPA and per administrator's method">${g}</svg>`;
+}
+$("#val").addEventListener("input",e=>{V=+e.target.value;drawWF()});
+$("#val-reset").addEventListener("click",()=>{V=V0;$("#val").value=V0;drawWF()});
+function drawContrib(){
+  $("#contrib").innerHTML=`<table><thead><tr><th>Called</th><th class="r">Contributed</th><th class="r">Years to Sep 30, 2026</th><th class="r">Preferred return to date</th><th class="r">Administrator's base</th></tr></thead><tbody>${CON.map((c,i)=>`<tr><td>${c.y}</td><td class="r num">${M(c.amt)}</td><td class="r num">${c.t.toFixed(2)}</td><td class="r num">${M(c.amt*(Math.pow(1+T.pref,c.t)-1))}</td><td class="r num">${M(BASE_ADM[i].amt)}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="r num">${M(CONTRIB)}</td><td></td><td class="r num">${M(W0.pref)}</td><td class="r num">${M(INVESTED)}</td></tr></tfoot></table><p class="hint" style="margin-top:8px">Contributed capital = ${M(INVESTED)} invested in portfolio companies + ${M(FEESEXP)} of management fees and fund expenses.</p>`;
+}
+
+/* ---------- terms ---------- */
+const TERMS=[
+ ["Management fee, investment period","2.0% a year of commitments, billed quarterly in advance","LPA §8.1(a)","Fees"],
+ ["Investment period end",T.ipEnd+" (fifth anniversary of final close)","LPA §2.4","Fees"],
+ ["Management fee after the investment period","1.5% a year of net invested capital","LPA §8.1(b)","Fees"],
+ ["GP commitment","Pays no management fee","LPA §8.1(d)","Fees"],
+ ["Fee offset","100% of transaction, monitoring, director and break-up fees, net of related expenses, credited against the next quarter's fee","LPA §8.3","Offsets"],
+ ["Organizational expenses","Capped at "+K(T.orgCap)+"; any excess reduces the management fee","LPA §8.4","Fees"],
+ ["Return of capital","All contributed capital, including management fees and fund expenses","LPA §9.1(a)","Waterfall"],
+ ["Preferred return","8% a year, compounded annually, on contributed capital","LPA §9.1(b)","Waterfall"],
+ ["GP catch-up","100% to the GP until it has received 20% of cumulative profits","LPA §9.1(c)","Waterfall"],
+ ["Carried interest","20% of profits after the catch-up; whole-fund (European) waterfall","LPA §9.1(d)","Waterfall"],
+ ["Pension B fee rate","1.75% a year of commitments from Jul 1, 2026, by MFN election","Side letter §2; election dated Jun 12, 2026","Fees"]
+];
+$("#terms").innerHTML=`<table><thead><tr><th>Term</th><th>As confirmed</th><th>Source</th><th>Used in</th><th>Status</th></tr></thead><tbody>${TERMS.map(t=>`<tr><td style="font-weight:500">${esc(t[0])}</td><td style="min-width:240px">${esc(t[1])}</td><td class="hint nw">${esc(t[2])}</td><td class="nw">${esc(t[3])}</td><td><span class="pill st-good">✓ Confirmed</span></td></tr>`).join("")}</tbody></table><p class="hint" style="margin-top:8px">In production each term shows who confirmed it and when; an amendment or new side letter reopens the terms it touches.</p>`;
+
+/* ---------- tabs ---------- */
+const TABS=["sum","fee","wf"];
+function showTab(n){TABS.forEach(t=>{$("#p-"+t).hidden=t!==n;$("#t-"+t).setAttribute("aria-selected",t===n)})}
+TABS.forEach(t=>$("#t-"+t).addEventListener("click",()=>showTab(t)));
+drawSum();drawFee();drawWF();drawContrib();
+window.__f={q:QT.map(q=>[q.q,q.nL.toFixed(1),q.nA.toFixed(1),q.d.toFixed(1)]),carry:[W0.carry.toFixed(2),WA0.carry.toFixed(2)],pref:W0.pref.toFixed(2)};
+})();
+</script>
+
+</body></html>
