@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Linden - Deal Triage</title>
+<title>Deal Triage</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8,7 +8,7 @@
 /* Layout: the week's inbound queue as a four-column triage board (the deal screen's four decisions),
    with the selected deal's screen beside it: process, financials, mandate check, claims vs evidence,
    firm memory, drafted banker questions. Intake log and "how it would run" sit below.
-   Type and palette match the Linden AI and data manual. */
+   Type and palette match the AI and data manual. */
 :root {
   --bg: #f6f6f4; --paper: #ffffff; --panel: #fcfcfb; --ink: #111315; --ink-2: #52514e; --muted: #6f6d67;
   --line: #e1e0d9; --line-2: #ecebe5;
@@ -140,11 +140,11 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">Linden · AI and data betas</div>
+    <div class="eyebrow">Healthcare PE · AI and data betas</div>
     <h1>Deal Triage<span class="beta">Beta</span></h1>
     <p class="lede">The week's inbound teasers and CIMs, read from a deals mailbox, screened and sorted into the four deal screen decisions, with banker questions or a pass note drafted for each.</p>
   </header>
-  <div class="banner" role="note"><b>Fictional deals.</b> Every company, banker and portfolio company on this page is invented. The mandate check uses Linden's published profile, not internal criteria.</div>
+  <div class="banner" role="note"><b>Fictional deals.</b> Every company, banker and portfolio company on this page is invented. The mandate check uses the firm's published profile, not internal criteria.</div>
 
   <div class="summary" id="summary"></div>
 
@@ -167,15 +167,15 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
   <details class="more">
     <summary>How the Beta would run</summary>
     <div class="how">
-      <div><h4>Intake</h4><p>A shared deals mailbox, read in Linden's own enterprise AI account, not partners' personal inboxes. Linden IT and compliance would review the setup before any real mail is read.</p></div>
-      <div><h4>The deal screen</h4><p>Each teaser or CIM gets the Linden deal screen: mandate check against public statements, a first-pass view, and questions for the banker. Linden's own criteria replace the public ones when supplied.</p></div>
+      <div><h4>Intake</h4><p>A shared deals mailbox, read in the firm's own enterprise AI account, not partners' personal inboxes. The firm's IT and compliance team would review the setup before any real mail is read.</p></div>
+      <div><h4>The deal screen</h4><p>Each teaser or CIM gets the plugin's deal screen: mandate check against public statements, a first-pass view, and questions for the banker. The firm's own criteria replace the public ones when supplied.</p></div>
       <div><h4>Firm memory</h4><p>Returning companies match their last screen, and portfolio overlaps and add-on fits surface first. This needs the portfolio list and past screens from the CRM.</p></div>
       <div><h4>People decide</h4><p>The Beta drafts. A person makes every call, and nothing goes to a banker or seller automatically.</p></div>
       <div><h4>Success test</h4><p>Less time per teaser, and no pass that turns out to be a deal the partners wanted.</p></div>
     </div>
   </details>
 
-  <footer>Deal Triage Beta · prepared by JD Elder · Fictional deals; every screen is a draft for partner review. · <a href="../" style="color:inherit">Part of Linden AI &amp; Data Tools</a></footer>
+  <footer>Deal Triage Beta · prepared by JD Elder · Fictional deals; every screen is a draft for partner review. · <a href="../" style="color:inherit">Part of Healthcare PE AI &amp; Data Tools</a></footer>
 </div>
 
 <script>
@@ -208,7 +208,7 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
     { id: "nor", n: "Northfield Infusion Partners", sub: "Home infusion", sector: "Services", hq: "Ohio", src: "Calloway Hale", recv: wk(0), returning: true, rec: "pri", type: "Platform",
       rev: 212, ebitda: 24.1, adj: 27.0, ioi: shift("2026-11-19"), nda: "Signed Jun 2026",
       why: ["The June screen was Watch because payer mix and gross-to-net were missing; the CIM now has both", "Platform-size home infusion with a commercial-heavy payer base and a long record in the category", "Founder-owned, and the CIM says the owners want to roll equity"],
-      req: [["Healthcare company", "ok", "Home infusion and specialty pharmacy"], ["Size near $10–$40M+ EBITDA", "ok", "Reported $24.1M"], ["Control or governance influence", "ok", "Majority recapitalization proposed"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on Linden's list", "ok", "Pharmacy Services and Home Health"]],
+      req: [["Healthcare company", "ok", "Home infusion and specialty pharmacy"], ["Size near $10–$40M+ EBITDA", "ok", "Reported $24.1M"], ["Control or governance influence", "ok", "Majority recapitalization proposed"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on the firm's list", "ok", "Pharmacy Services and Home Health"]],
       claims: [["78% of revenue from commercial payers", "claim", "CIM payer table; ask for remittance data by payer"], ["Gross margin steady near 31% for three years", "sup", "Consistent with audited statements in the CIM; no QoE yet"], ["No payer above 12% of revenue", "claim", "CIM only; check against the AR aging"], ["Licensed to dispense in all 14 states", "con", "State board lookup shows one pharmacy license expired in 2025"]],
       lens: [["Industry", "strong"], ["Differentiation", "mixed"], ["Team", "strong"], ["Economics and cash flow", "mixed"], ["Growth levers", "strong"]],
       must: ["Commercial payer mix and collections hold up in remittance data", "Manufacturer rebates and gross-to-net are stable", "The lapsed license is administrative, not a compliance gap"],
@@ -217,7 +217,7 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
     { id: "cal", n: "Calder Precision Medical", sub: "Device contract manufacturing", sector: "Products", hq: "Minnesota", src: "Harwick Partners", recv: wk(0), returning: false, rec: "pri", type: "Platform",
       rev: 148, ebitda: 21.4, adj: 24.0, ioi: shift("2026-11-24"), nda: "Needed before the CIM",
       why: ["Contract manufacturer of single-use device components with FDA-registered sites and long OEM program lives", "One customer is 41% of revenue; the question is contract term and switching cost, not whether it exists", "Family-owned, with an add-on path in adjacent components"],
-      req: [["Healthcare company", "ok", "Medical device components"], ["Size near $10–$40M+ EBITDA", "ok", "Reported $21.4M"], ["Control or governance influence", "ok", "Majority sale; family wants to keep a stake"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on Linden's list", "ok", "Contract Manufacturing and Devices"]],
+      req: [["Healthcare company", "ok", "Medical device components"], ["Size near $10–$40M+ EBITDA", "ok", "Reported $21.4M"], ["Control or governance influence", "ok", "Majority sale; family wants to keep a stake"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on the firm's list", "ok", "Contract Manufacturing and Devices"]],
       claims: [["ISO 13485 certified at all three plants", "sup", "FDA registrations match three sites; certificates requested"], ["Largest customer is 41% of revenue", "claim", "Teaser; ask for contract term and renewal history"], ["Sole-source supplier on 9 OEM programs", "claim", "Teaser; ask which programs are sole-source by contract"], ["Can double output without new capex", "claim", "Teaser; ask for utilization by line"]],
       lens: [["Industry", "strong"], ["Differentiation", "strong"], ["Team", "mixed"], ["Economics and cash flow", "mixed"], ["Growth levers", "mixed"]],
       must: ["The top customer's contract runs long enough to underwrite", "Sole-source status is written into agreements", "Plant utilization supports growth without large capex"],
@@ -226,7 +226,7 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
     { id: "mer", n: "Meridian Pediatric Therapy Group", sub: "Pediatric therapy", sector: "Services", hq: "Indiana", src: "Bellmore & Co", recv: wk(0), returning: false, rec: "rev", type: "Add-on for a platform",
       rev: 61, ebitda: 7.8, adj: 9.1, ioi: shift("2026-12-03"), nda: "Draft received; in review",
       why: ["Below the stated range as a standalone, so the question is add-on fit, not platform fit", "A portfolio platform already operates in the neighboring states, and Meridian would add two", "Payer mix leans Medicaid, which makes the state rate calendar part of the screen"],
-      req: [["Healthcare company", "ok", "Pediatric therapy services"], ["Size near $10–$40M+ EBITDA", "q", "Reported $7.8M; below the range as a standalone"], ["Control or governance influence", "ok", "Majority sale"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on Linden's list", "ok", "Multi-Site Providers"]],
+      req: [["Healthcare company", "ok", "Pediatric therapy services"], ["Size near $10–$40M+ EBITDA", "q", "Reported $7.8M; below the range as a standalone"], ["Control or governance influence", "ok", "Majority sale"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on the firm's list", "ok", "Multi-Site Providers"]],
       claims: [["Same-clinic revenue up 11% year over year", "claim", "Teaser; ask for visit volumes and rate changes"], ["62% of revenue is Medicaid", "claim", "Teaser; confirm by state and rate-update dates"], ["Licensed and operating in two new states", "sup", "State board records show active licenses"]],
       lens: [["Industry", "mixed"], ["Differentiation", "mixed"], ["Team", "unknown"], ["Economics and cash flow", "mixed"], ["Growth levers", "strong"]],
       must: ["The platform's management wants and can absorb the add-on", "Medicaid rates hold in the new states", "Clinician retention holds through a change of ownership"],
@@ -235,7 +235,7 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
     { id: "sab", n: "Sable Ridge Clinical Services", sub: "Clinical research services", sector: "Pharma services", hq: "North Carolina", src: "Dunmore Advisors", recv: wk(1), returning: false, rec: "rev", type: "Platform",
       rev: 205, ebitda: 31.0, adj: 36.5, ioi: shift("2026-12-08"), nda: "Needed before the CIM",
       why: ["Large for the range and sponsor-owned since 2019, so this is a second-time sale with a high ask", "Backlog is the story; its cancellation terms and sponsor mix decide the value", "Customers are biotech sponsors, so funding cycles reach the revenue line"],
-      req: [["Healthcare company", "ok", "Clinical research services"], ["Size near $10–$40M+ EBITDA", "ok", "Reported $31.0M"], ["Control or governance influence", "ok", "Sponsor sale of a majority"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on Linden's list", "ok", "Pharma Services"]],
+      req: [["Healthcare company", "ok", "Clinical research services"], ["Size near $10–$40M+ EBITDA", "ok", "Reported $31.0M"], ["Control or governance influence", "ok", "Sponsor sale of a majority"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on the firm's list", "ok", "Pharma Services"]],
       claims: [["$140M of signed backlog", "claim", "Teaser; ask for backlog by sponsor and cancellation terms"], ["Top 10 sponsors are under 45% of revenue", "claim", "Teaser; confirm against the revenue by customer file"], ["Owned by the same sponsor since 2019", "sup", "Sponsor's portfolio page lists it"]],
       lens: [["Industry", "mixed"], ["Differentiation", "mixed"], ["Team", "mixed"], ["Economics and cash flow", "mixed"], ["Growth levers", "mixed"]],
       must: ["Backlog converts to revenue at the stated pace", "Biotech funding cuts do not cancel a material share of backlog", "A second-time sale price leaves room for returns"],
@@ -244,7 +244,7 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
     { id: "lin", n: "Linwood Dental Support", sub: "Dental service organization", sector: "Services", hq: "Texas", src: "Pryor Capital Markets", recv: wk(2), returning: false, rec: "watch", type: "Platform",
       rev: 118, ebitda: 13.6, adj: 22.0, ioi: null, nda: "Needed before the CIM",
       why: ["Reported EBITDA is in range, but the seller's headline leans on add-backs from new offices that have not matured", "The seller appears to want to keep a majority, which is a control question", "Revisit once the add-back schedule and cohort P&Ls are in hand"],
-      req: [["Healthcare company", "ok", "Dental service organization"], ["Size near $10–$40M+ EBITDA", "q", "Reported $13.6M; the $22.0M headline needs reconciling"], ["Control or governance influence", "q", "Seller may keep a majority"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on Linden's list", "ok", "Dental Service Organizations"]],
+      req: [["Healthcare company", "ok", "Dental service organization"], ["Size near $10–$40M+ EBITDA", "q", "Reported $13.6M; the $22.0M headline needs reconciling"], ["Control or governance influence", "q", "Seller may keep a majority"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on the firm's list", "ok", "Dental Service Organizations"]],
       claims: [["Adjusted EBITDA of $22.0M", "claim", "Teaser; $8.4M of add-backs, mostly new-office losses"], ["50 offices, 14 opened in the last 24 months", "sup", "Practice locator pages list 50 locations"], ["Same-office production up 9%", "claim", "Teaser; ask for production by office age"]],
       lens: [["Industry", "mixed"], ["Differentiation", "weak"], ["Team", "unknown"], ["Economics and cash flow", "weak"], ["Growth levers", "mixed"]],
       must: ["New offices ramp to mature-office margins on a known curve", "A control structure is available", "Add-backs reconcile to a normalized figure inside the range"],
@@ -252,8 +252,8 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
       dt: "Watch note", draft: ["Watch note: ask for the add-back schedule and the P&L by office cohort. Revisit if normalized EBITDA is inside the range without the new-office add-backs, and confirm whether a majority sale is on the table."] },
     { id: "ver", n: "Verity Behavioral Health", sub: "Behavioral health", sector: "Services", hq: "Georgia", src: "Whitcomb Securities", recv: wk(2), returning: false, rec: "watch", type: "Platform",
       rev: 97, ebitda: 15.8, adj: 17.0, ioi: shift("2026-12-01"), nda: "Needed before the CIM",
-      why: ["Medicaid is 70% of revenue, and the 6% rate increase in the teaser is proposed, not final", "Founder-owned and open to a recapitalization with a rollover, which fits how Linden describes its transactions", "The state's rate decision lands after the IOI date, so timing matters"],
-      req: [["Healthcare company", "ok", "Outpatient and residential behavioral health"], ["Size near $10–$40M+ EBITDA", "ok", "Reported $15.8M"], ["Control or governance influence", "ok", "Majority recapitalization with rollover"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on Linden's list", "ok", "Behavioral Health"]],
+      why: ["Medicaid is 70% of revenue, and the 6% rate increase in the teaser is proposed, not final", "Founder-owned and open to a recapitalization with a rollover, which fits how the firm describes its transactions", "The state's rate decision lands after the IOI date, so timing matters"],
+      req: [["Healthcare company", "ok", "Outpatient and residential behavioral health"], ["Size near $10–$40M+ EBITDA", "ok", "Reported $15.8M"], ["Control or governance influence", "ok", "Majority recapitalization with rollover"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on the firm's list", "ok", "Behavioral Health"]],
       claims: [["Medicaid is 70% of revenue", "claim", "Teaser; ask for payer mix by state"], ["6% state rate increase effective January", "con", "State register shows the increase is proposed, not adopted"], ["No payer audits in five years", "claim", "Teaser; ask for payer correspondence"]],
       lens: [["Industry", "mixed"], ["Differentiation", "mixed"], ["Team", "mixed"], ["Economics and cash flow", "mixed"], ["Growth levers", "mixed"]],
       must: ["The final state rate holds or improves", "Referral relationships do not depend on the founder", "Staffing costs fit the rate environment"],
@@ -261,8 +261,8 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
       dt: "Watch note", draft: ["Watch note: wait for the state's final rate decision before spending more time. Ask the banker whether the IOI date can move, and ask for payer mix by state."] },
     { id: "ald", n: "Aldermere Digital Health", sub: "Virtual care software", sector: "HCIT", hq: "California", src: "Direct from founder", recv: wk(2), returning: false, rec: "pass", type: "Growth round",
       rev: 14, ebitda: -9.2, adj: null, ioi: null, nda: "Not applicable",
-      why: ["Venture-stage and loss-making, with a minority growth round on offer", "Linden's published profile says it does not make venture investments", "Outside the control buyout strategy on both size and structure"],
-      req: [["Healthcare company", "ok", "Virtual care software"], ["Size near $10–$40M+ EBITDA", "no", "Reported EBITDA is negative"], ["Control or governance influence", "no", "Minority growth round"], ["Not venture-stage", "no", "Venture-backed, pre-profit"], ["Subsector on Linden's list", "ok", "HCIT"]],
+      why: ["Venture-stage and loss-making, with a minority growth round on offer", "The firm's published profile says it does not make venture investments", "Outside the control buyout strategy on both size and structure"],
+      req: [["Healthcare company", "ok", "Virtual care software"], ["Size near $10–$40M+ EBITDA", "no", "Reported EBITDA is negative"], ["Control or governance influence", "no", "Minority growth round"], ["Not venture-stage", "no", "Venture-backed, pre-profit"], ["Subsector on the firm's list", "ok", "HCIT"]],
       claims: [["$14M of run-rate revenue", "claim", "Founder email; no financials attached"], ["Cash-flow positive by Q2 2027", "claim", "Founder email; reported EBITDA is negative"], ["Fully HIPAA compliant", "claim", "Founder email; no attestation attached"]],
       lens: [["Industry", "mixed"], ["Economics and cash flow", "weak"]],
       must: ["Not applicable: outside the mandate"],
@@ -270,8 +270,8 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
       dt: "Draft pass note", draft: "Thank you for sending Aldermere our way. Our firm invests in profitable middle-market healthcare companies where we can lead or have significant governance influence, so a minority growth round isn't a fit. We appreciate you thinking of us and wish you success with the raise." },
     { id: "key", n: "Keystone Specialty Rx", sub: "Specialty pharmacy", sector: "Services", hq: "Illinois", src: "Hartwell Group", recv: wk(3), returning: false, rec: "pass", type: "Platform",
       rev: 176, ebitda: 18.3, adj: 19.5, ioi: shift("2026-12-04"), nda: "Needed before the CIM",
-      why: ["Direct competitor to a portfolio company in the same states", "In range and in a Linden subsector, so the conflict is the only reason to pass; partners can override", "Share the conflict with the covering partner before replying"],
-      req: [["Healthcare company", "ok", "Specialty pharmacy"], ["Size near $10–$40M+ EBITDA", "ok", "Reported $18.3M"], ["Control or governance influence", "ok", "Majority sale"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on Linden's list", "ok", "Pharmacy Services"]],
+      why: ["Direct competitor to a portfolio company in the same states", "In range and in a target subsector, so the conflict is the only reason to pass; partners can override", "Share the conflict with the covering partner before replying"],
+      req: [["Healthcare company", "ok", "Specialty pharmacy"], ["Size near $10–$40M+ EBITDA", "ok", "Reported $18.3M"], ["Control or governance influence", "ok", "Majority sale"], ["Not venture-stage", "ok", "Established, profitable"], ["Subsector on the firm's list", "ok", "Pharmacy Services"]],
       claims: [["Top-three specialty pharmacy in the Midwest", "claim", "Teaser; ask how rank is measured"], ["URAC accredited", "sup", "URAC directory lists the pharmacy"], ["Access to six limited-distribution drugs", "claim", "Teaser; ask for the manufacturer agreements"]],
       lens: [["Industry", "strong"], ["Differentiation", "mixed"], ["Economics and cash flow", "mixed"], ["Portfolio fit", "weak"]],
       must: ["Not applicable: conflict with a portfolio company"],
@@ -346,7 +346,7 @@ footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--lin
       ${d.memo ? `<div class="memobox${d.mk === "Conflict check" ? " conflict" : ""}"><b>Firm memory</b><span>${esc(d.memo)}</span></div>` : ""}
       <dl class="snap">${[["Subsector", d.sub + " · " + d.hq], ["Deal type", d.type], ["IOI due", ioiText(d)], ["NDA", d.nda]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       <div><h3>Financials as stated by the seller</h3>${fin}<p class="note" style="margin-top:6px">Add-backs are candidates for QoE review, not accepted figures. Above 25% of adjusted EBITDA is highlighted.</p></div>
-      <div><h3>Mandate check against Linden's public statements</h3><ul class="reqs">${d.req.map(r => `<li>${reqIcon(r[1])}<span><b>${esc(r[0])}.</b> ${esc(r[2])}</span></li>`).join("")}</ul></div>
+      <div><h3>Mandate check against the firm's public statements</h3><ul class="reqs">${d.req.map(r => `<li>${reqIcon(r[1])}<span><b>${esc(r[0])}.</b> ${esc(r[2])}</span></li>`).join("")}</ul></div>
       <div><h3>Claims and evidence</h3><div class="scroll"><table><thead><tr><th>Statement</th><th>Status</th><th>Basis</th></tr></thead><tbody>${d.claims.map(c => `<tr><td>${esc(c[0])}</td><td><span class="ev ${c[1]}">${evLabel[c[1]]}</span></td><td>${esc(c[2])}</td></tr>`).join("")}</tbody></table></div></div>
       <div><h3>First-pass view</h3><div class="lens">${d.lens.map(l => `<span>${esc(l[0])}: <b class="l-${l[1]}">${l[1]}</b></span>`).join("")}</div></div>
       <div><h3>What must be true</h3><ol class="must">${d.must.map(m => `<li>${esc(m)}</li>`).join("")}</ol></div>

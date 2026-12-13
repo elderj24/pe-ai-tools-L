@@ -17,7 +17,7 @@ button:focus-visible{outline:2px solid #0F5C5F;outline-offset:2px}
   <header style="background: #12202F; color: #FFFFFF; padding: 16px 16px">
     <div style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between">
       <div style="display: flex; flex-direction: column; gap: 2px">
-        <div style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9C3CF">Linden · Talent Network</div>
+        <div style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9C3CF">Healthcare PE · Talent Network</div>
         <div style="font-family: 'Source Serif 4', Georgia, serif; font-size: 24px; font-weight: 600">Exec &amp; Operating Partner Finder</div>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
@@ -84,14 +84,14 @@ button:focus-visible{outline:2px solid #0F5C5F;outline-offset:2px}
               <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
                 <span style="font-size: 15px; font-weight: 600">{{r.name}}</span>
                 <sc-if value="{{r.alum}}" hint-placeholder-val="{{ false }}">
-                  <span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #E6ECF7; color: #1F3E73">Linden portco alum</span>
+                  <span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #E6ECF7; color: #1F3E73">Portco alum</span>
                 </sc-if>
                 <sc-if value="{{r.cooling}}" hint-placeholder-val="{{ false }}">
                   <span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #FBE7D3; color: #7A3600">Going cold</span>
                 </sc-if>
               </div>
               <div style="font-size: 13px; color: #2E3B4A">{{r.title}}</div>
-              <div style="font-size: 12px; color: #4E5A68">Closest tie: {{r.tie}} · {{r.ties}} Linden connections · Last touch {{r.last}}</div>
+              <div style="font-size: 12px; color: #4E5A68">Closest tie: {{r.tie}} · {{r.ties}} firm connections · Last touch {{r.last}}</div>
             </div>
             <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
               <span style="font-size: 22px; font-weight: 700">{{r.score}}</span>
@@ -113,7 +113,7 @@ button:focus-visible{outline:2px solid #0F5C5F;outline-offset:2px}
                 <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #EEF0F3; color: #2E3B4A">PE-backed experience</span>
               </sc-if>
               <sc-if value="{{d.alum}}" hint-placeholder-val="{{ false }}">
-                <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #E6ECF7; color: #1F3E73">Linden portco alum</span>
+                <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #E6ECF7; color: #1F3E73">Portco alum</span>
               </sc-if>
             </div>
           </div>
@@ -143,7 +143,7 @@ button:focus-visible{outline:2px solid #0F5C5F;outline-offset:2px}
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 8px">
-          <h3 style="margin: 0; font-size: 13px; font-weight: 600">Who at Linden knows them</h3>
+          <h3 style="margin: 0; font-size: 13px; font-weight: 600">Who at the firm knows them</h3>
           <sc-for list="{{d.tieList}}" as="t" hint-placeholder-count="3">
             <div style="display: grid; grid-template-columns: minmax(0, 1fr) 96px 28px; gap: 10px; align-items: center; font-size: 13px">
               <span><span style="font-weight: 600">{{t.who}}</span> <span style="color: #4E5A68">· {{t.role}}</span></span>
@@ -210,7 +210,7 @@ button:focus-visible{outline:2px solid #0F5C5F;outline-offset:2px}
       </section>
     </div>
 
-    <footer style="font-size: 12px; color: #4E5A68">Score = recency 30% · frequency 25% · reciprocity 20% · meetings vs. email 15% · tenure 10%. Metadata only (who, when, how often); no message bodies are read. Individuals can exclude contacts. · <a href="../" style="color:inherit">Part of Linden AI &amp; Data Tools</a></footer>
+    <footer style="font-size: 12px; color: #4E5A68">Score = recency 30% · frequency 25% · reciprocity 20% · meetings vs. email 15% · tenure 10%. Metadata only (who, when, how often); no message bodies are read. Individuals can exclude contacts. · <a href="../" style="color:inherit">Part of Healthcare PE AI &amp; Data Tools</a></footer>
   </main>
 </div>
 </template>
